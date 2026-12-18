@@ -236,3 +236,5 @@ body.learning #bar{z-index:1}
  .wbPhoto figcaption{bottom:7px;left:8px;font-size:11px}
 }
 @media(max-width:360px){#desk .wbTabs button{padding:5px 4px;font-size:12px}#sheet button.watch{gap:7px;padding:12px}#sheet .watch span{flex-shrink:0}}
+
+.wb svg{stroke:none;stroke-linecap:butt;stroke-linejoin:round}

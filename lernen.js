@@ -1,7 +1,7 @@
 import {team,tafeln,fall} from './wissen.js';
 import {keys,question,correct,record,stats} from './werten.js';
 import {mountFilm} from './film.js?v=ton1';
-import {casePanel,selectLens,knowledgePanel,drawPhases,reveal} from './tafeln.js?v=ton1';
+import {casePanel,selectLens,knowledgePanel,drawPhases,reveal} from './tafeln.js?v=ton2';
 
 const $=id=>document.getElementById(id);
 const body=document.body,desk=$('desk'),key='D7-Atelier5-v1';

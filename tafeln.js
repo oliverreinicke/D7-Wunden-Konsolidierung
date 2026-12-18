@@ -29,7 +29,7 @@ export function selectLens(button){
 
 // Diagrams show the shape and route through tissue, not measurements of a patient.
 function injury(i){
- const defects=['M27 13 L37 20 L47 17 L54 23 L67 20 L75 24 L85 20 L100 22 L109 18 L119 20 L134 13','M62 13 L82 63 L96 13','M73 13 L100 86 L82 13'];
+ const defects=['M27 12 L37 20 L47 17 L54 23 L67 20 L75 24 L85 20 L100 22 L109 18 L119 20 L134 12','M62 13 L82 63 L96 13','M73 13 L100 86 L82 13'];
  const shape=defects[i];
  const textures=Array.from({length:20},(_,j)=>`<ellipse cx="${(j%10)*17}" cy="${j<10?79:95}" rx="9" ry="9" fill="#ffe4a1" stroke="#e5b45e"/>`).join('');
  return `<svg viewBox="0 0 160 100" aria-hidden="true"><path fill="#f1b594" d="M0 19H160V72H0Z"/>
@@ -37,7 +37,7 @@ function injury(i){
  <path fill="#f2c87a" d="M0 70H160V100H0Z"/>${textures}
  <path stroke="#bc5152" stroke-width="2.5" fill="none" d="M0 61Q33 55 48 61T160 57M20 57Q33 22 39 33T36 56M144 58Q130 31 137 31T149 45"/>
  <path stroke="#876382" stroke-width="2.5" fill="none" d="M0 65Q35 60 68 64T160 62M126 64Q120 45 123 38"/>
- <path d="${shape} L160 0 H0 Z" fill="#fbf9f3"/><path d="${shape}" fill="none" stroke="#963939" stroke-width="3" stroke-linejoin="round"/></svg>`;
+ <path d="${shape} L${[134,96,82][i]} 0 H${[27,62,73][i]} Z" fill="#fbf9f3" stroke="none"/><path d="${shape}" fill="none" stroke="#963939" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
 const kinds=[
  ['Schürfwunde','Sturz auf Asphalt','Reibung trägt die Haut flächig ab. Oft ist nur die Oberfläche betroffen.'],
@@ -53,15 +53,15 @@ function types(){
  <details class="wbMore"><summary>Was bedeutet das für Herrn Germanier?</summary><p>Sein Dekubitus gilt nach der Initiative Chronische Wunden (ICW) von Beginn an als chronisch. Um die Ursache anzugehen, braucht er eine individuell geplante Druckentlastung.</p></details>`;
 }
 function closureStage(primary,stage){
- const g=primary?[3,2,0][stage]:[47,34,0][stage];
- const channel=primary?'M76 17L84 17L82 77L78 77Z':'M28 17Q34 84 80 84Q126 84 132 17Z';
- const low=primary?'M77 17H83L81 77H79Z':'M28 17Q34 84 80 84Q126 84 132 17Z';
+ const g=primary?[3,2,0][stage]:[52,34,0][stage];
+ const channel=primary?'M76 17L84 17L82 77L78 77Z':'M28 17Q34 84 80 84Q126 84 132 17';
+ const low=primary?'M77 17H83L81 77H79Z':stage===2?'M49 17Q51 79 80 79Q109 79 111 17Z':'M28 17Q34 84 80 84Q126 84 132 17Z';
  const stitch='<path d="M60 17Q80 4 100 17Q80 59 60 17ZM73 6l15 9M87 6l-14 9" fill="none" stroke="#334558" stroke-width="2.8"/>';
  const vessels=stage===1&&!primary?'<path d="M54 76q-4-25 3-21t6 24M74 86q-4-36 3-30t7 30M95 82q2-31 8-30t5 23" stroke="#a13b45" stroke-width="2.5" fill="none"/>':'';
- const cavity=primary?'M77 17H83L81 68H79Z':stage===0?channel:'M46 17Q53 46 80 46Q107 46 114 17Z';
+ const cavity=primary?'M77 17H83L81 68H79Z':stage===0?channel:'M46 17Q53 46 80 46Q107 46 114 17';
  return `<svg viewBox="0 0 160 96" aria-hidden="true"><rect x="0" y="18" width="160" height="78" fill="#f5b995"/>
  <path stroke="#eca483" d="M0 42Q40 33 80 42T160 42 M0 57Q40 48 80 57T160 57 M0 72Q40 63 80 72T160 72" fill="none" stroke-width="3"/>
- <path d="${low}" fill="${stage===2?'#f5ccba':stage===1?'#dd7973':'#a9484b'}"/>
+ <path d="${low}" fill="${stage===2?'#f4d1c1':stage===1?'#dd7973':'#a9484b'}"/>
  ${g?`<path fill="${primary?'#bd6056':'#fbf9f3'}" stroke="#984142" stroke-width="2" d="${cavity}"/>`:''}
  <path stroke="#b56251" stroke-width="10" d="M0 18H${80-g} M${80+g} 18H160"/>
  <path stroke="#f4a87c" stroke-width="4" d="M0 14H${80-g} M${80+g} 14H160"/>
@@ -69,8 +69,8 @@ function closureStage(primary,stage){
 }
 function closure(){
  const data=[
- ['Primäre Heilung','Die Ränder liegen eng aneinander. Der Körper überbrückt einen schmalen Spalt.','Eine unkomplizierte OP-Naht oder eine frische, fachgerecht geklebte Schnittwunde.',['Ränder adaptiert','Spalt heilt','Feine Narbe']],
- ['Sekundäre Heilung','Ein Defekt bleibt offen. Bei tieferem Gewebeverlust füllt Granulationsgewebe die Lücke. Die Ränder nähern sich an und Epithel bedeckt die Fläche.','Eine offen heilende Unfallwunde mit Gewebeverlust oder eine offen heilende Wunde nach Eröffnung und Entleerung eines Abszesses.',['Offener Defekt','Gewebeaufbau','Verschluss']]
+ ['Primäre Heilung','Die Ränder liegen eng aneinander. Der Körper überbrückt einen schmalen Spalt.','Eine unkomplizierte OP-Naht oder eine frische, fachgerecht geklebte Schnittwunde.',['Ränder anliegend','Spalt heilt','Feine Narbe']],
+ ['Sekundäre Heilung','Der Defekt heilt offen. Bei tieferem Gewebeverlust füllt Granulationsgewebe die Lücke. Die Ränder nähern sich an und Epithel bedeckt die Fläche.','Eine offen heilende Unfallwunde mit Gewebeverlust oder eine offen heilende Wunde nach Eröffnung und Entleerung eines Abszesses.',['Offener Defekt','Gewebeaufbau','Verschluss']]
  ];
  return `<p class="wbTask">Schau zuerst auf die Wundränder. Wie viel Gewebe muss der Körper ersetzen?</p>${data.map(([name,explain,examples,stages],i)=>`<article class="wbSeq"><h3>${name}</h3><div>${stages.map((label,j)=>`<figure>${closureStage(i===0,j)}<figcaption>${label}</figcaption></figure>`).join('')}</div><p>${explain}</p><details><summary>Zwei Beispiele</summary><p>${examples}</p></details></article>`).join('')}
  <p class="note">Akut oder chronisch beschreibt den Verlauf. Primär oder sekundär beschreibt, wie sich die Wunde schliesst. Eine frische Wunde kann also akut sein und sekundär heilen.</p>`;
