@@ -32,6 +32,9 @@ const play=icon('<path d="M6 3.5v17l14-8.5z"/>');
 const replay=icon('<path d="M5.3 7.6A8 8 0 1 1 4 14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"/><path d="M2 3v8h8z"/>');
 const loud=icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
 const quiet=icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="m15 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/>');
+let rate=1,muted=false;
+const expand=icon('<path d="M3 10V3h7M14 3h7v7M21 14v7h-7M10 21H3v-7" fill="none" stroke="currentColor" stroke-width="2"/>');
+const shrink=icon('<path d="M3 9h6V3M15 3v6h6M21 15h-6v6M9 21v-6H3" fill="none" stroke="currentColor" stroke-width="2"/>');
 const clock=t=>'0:'+String(Math.floor(t)).padStart(2,'0');
 const template=`
 <style>
@@ -66,10 +69,57 @@ figcaption{font-size:14px;padding:8px 11px 2px;min-height:87px}
 footer{padding:4px 7px 8px;gap:4px}
 footer button{padding:0;min-width:33px;height:33px}time{font-size:11px}
 }
+canvas{margin:auto}
+header{align-items:center;padding:8px 12px 5px}
+#focus{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font:600 12px system-ui;padding:7px 9px;border-radius:9px;background:#e1eee8;min-height:35px}
+#focus:hover{background:#cce3db}
+#focus svg{width:18px;height:18px}
+#rate{border:0;background:#e7efeb;color:#123e40;font:600 13px system-ui;border-radius:9px;height:33px;padding:0 4px;cursor:pointer}
+#rate:focus-visible{outline:3px solid #b45829;outline-offset:1px}
+:host(.stage) section{border-radius:0;border-color:transparent}
+:host(.stage) aside{display:none}
+:host(.stage) header{padding:8px 17px 6px}
+:host(.stage) strong{font-size:clamp(17px,1.85vw,31px)}
+:host(.stage) nav{grid-template-columns:repeat(3,1fr)}
+:host(.stage) nav button{font-size:clamp(14px,1.5vw,25px)}
+:host(.stage) figcaption{font-weight:600;text-align:center;font-size:clamp(17px,2.3vw,38px);text-wrap:balance;padding:8px 3%;min-height:calc(2.76em + 16px)}
+:host(.stage) footer{padding:4px 17px 10px;gap:9px}
+:host(.stage) footer button{min-width:44px;height:44px}
+:host(.stage) time,:host(.stage) #rate{font-size:16px}
+@container movie (max-width:510px){
+ header,:host(.stage) header{padding:8px 8px 6px;gap:3px}
+ #focus{padding:4px 5px;font-size:11px}
+ #rate{font-size:12px;padding:0 1px;width:49px}
+ :host(.stage) nav{grid-template-columns:1fr 1fr 1.17fr}
+ :host(.stage) nav button{font-size:12px;min-height:40px}
+ :host(.stage) figcaption{font-size:19px;min-height:calc(4.14em + 16px)}
+ :host(.stage) footer{padding:4px 7px 8px;gap:4px}
+ :host(.stage) footer button{min-width:33px;height:33px}
+ :host(.stage) time,:host(.stage) #rate{font-size:12px}
+}
+@container movie (max-width:340px){
+ #focus svg{display:none}
+ header strong,:host(.stage) strong{font-size:13px}
+ nav button,:host(.stage) nav button{font-size:10.5px}
+ footer,:host(.stage) footer{gap:2px;padding:4px}
+ footer button,:host(.stage) footer button{min-width:28px;height:30px}
+ time,:host(.stage) time{font-size:10px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ :host(.stage) header{padding:3px 10px 1px}
+ :host(.stage) strong{font-size:17px}
+ :host(.stage) #focus{min-height:27px;padding:3px 7px}
+ :host(.stage) nav{padding:3px 10px}
+ :host(.stage) nav button{font-size:13px;padding:3px;min-height:26px}
+ :host(.stage) figcaption{font-size:15px;min-height:49px;line-height:1.3;padding:4px 16px}
+ :host(.stage) footer{padding:2px 10px 4px;gap:6px}
+ :host(.stage) footer button{min-width:34px;height:34px}
+ :host(.stage) time,:host(.stage) #rate{font-size:13px}
+}
 </style>
 <div style="container:movie / inline-size">
 <section aria-label="Lernfilm zur sekundären Wundheilung">
-<header><strong>Sekundäre Wundheilung</strong><small>Haut im Schnitt</small></header>
+<header><strong>Sekundäre Wundheilung</strong><button id="focus" type="button" aria-pressed="false">${expand} Grossansicht</button></header>
 <nav aria-label="Kapitel auswählen">${chapters.map(c=>'<button type="button">'+c+'</button>').join('')}</nav>
 <figure>
 <canvas role="img" aria-label="Schema eines tiefen Hautdefekts"></canvas>
@@ -80,6 +130,9 @@ footer button{padding:0;min-width:33px;height:33px}time{font-size:11px}
 <button type="button" aria-label="Zurück zum Anfang" title="Zurück zum Anfang">${replay}</button>
 <input type="range" aria-label="Filmposition" min="0" max="${duration}" step="0.1" value="0">
 <time>0:00 / ${clock(filmSeconds)}</time>
+<select id="rate" aria-label="Abspieltempo" title="Abspieltempo">
+<option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option>
+</select>
 <button type="button" id="sound" aria-label="Ton ausschalten">${loud}</button>
 </footer>
 <div id="status" role="status" hidden></div>
@@ -253,7 +306,7 @@ export function phaseImage(canvas,phase){
   ctx.fillStyle='#f8f8f2';ctx.fillRect(0,0,452,295);
   crossSection(ctx,[12.6,24.8,37.2][phase],-1,452);
 }
-export function mountFilm(element,start=0){
+export function mountFilm(element,start=0,cueIndex=start*3){
   const host=document.createElement('div'),box=host.attachShadow({mode:'open'});
   box.innerHTML=template;
   element.replaceChildren(host);
@@ -261,8 +314,27 @@ export function mountFilm(element,start=0){
   const canvas=get('canvas'),ctx=canvas.getContext('2d');
   const toggle=get('footer button'),back=get('footer button + button'),slider=get('input'),time=get('time');
   const buttons=[...box.querySelectorAll('nav button')], track=get('audio'),sound=get('#sound'),status=get('#status');
-  let width=700,seconds=points[start*3]||0,playing=false,origin=0,frame=0,lastCue=-1,lastDraw=-1;
-  let gone=false,silent=false,seq=0;
+  let width=700,seconds=points[cueIndex]||0,playing=false,origin=0,frame=0,lastCue=-1,lastDraw=-1;
+  let gone=false,silent=false,seq=0,large=false;
+  const dialog=element.closest('dialog'),focus=get('#focus'),speed=get('#rate');
+  speed.value=String(rate);track.defaultPlaybackRate=rate;track.playbackRate=rate;track.muted=muted;
+  speed.onchange=()=>{
+    if(silent&&playing){sync(performance.now());origin=performance.now()-seconds*1000/Number(speed.value)}
+    rate=Number(speed.value);track.playbackRate=rate;track.defaultPlaybackRate=rate;
+  };
+  let scroll=0;
+  function present(on){
+    if(!dialog||gone)return;
+    if(on)scroll=dialog.scrollTop;
+    large=on;dialog.classList.toggle('cinema',large);host.classList.toggle('stage',large);
+    focus.setAttribute('aria-pressed',String(on));
+    focus.innerHTML=on?shrink+' Verkleinern':expand+' Grossansicht';
+    size();dialog.scrollTop=on?0:scroll;
+    focus.focus({preventScroll:true});
+  }
+  const cancel=e=>{if(large){e.preventDefault();present(false)}};
+  dialog?.addEventListener('cancel',cancel);
+  focus.onclick=()=>present(!large);
   function message(s=''){status.textContent=s;status.hidden=!s}
   function draw(){
     const cue=cueAt(seconds);
@@ -278,11 +350,17 @@ export function mountFilm(element,start=0){
     slider.setAttribute('aria-valuetext',(seconds>=duration?filmSeconds:Math.floor(seconds))+' von '+filmSeconds+' Sekunden');
   }
   function size(){
-    const css=Math.max(245,host.clientWidth);
-    width=Math.max(452,Math.min(1050,css*295/226));
-    const scale=Math.max(1.5,Math.min(3,window.devicePixelRatio||1)*css/width);
+    if(gone)return;
+    const css=Math.max(215,host.clientWidth-2);
+    const isFlat=innerHeight<=550&&innerWidth>innerHeight;
+    const spare=isFlat?170:css<500?302:Math.max(276,innerWidth*.088+154);
+    const available=Math.max(138,innerHeight-spare);
+    const targetHeight=large?Math.min(css*295/455,available):Math.max(130,Math.min(243,css*295/455));
+    const span=Math.min(css,Math.round(targetHeight*3.2));
+    width=Math.max(452,span*295/targetHeight);
+    const scale=Math.max(1.25,Math.min(3,window.devicePixelRatio||1)*span/width);
     canvas.width=Math.round(width*scale);canvas.height=Math.round(295*scale);
-    canvas.style.height=Math.round(css*295/width)+'px';
+    canvas.style.height=Math.round(span*295/width)+'px';canvas.style.width=span+'px';
     ctx.setTransform(scale,0,0,scale,0,0);draw();
   }
   function update(){
@@ -292,7 +370,7 @@ export function mountFilm(element,start=0){
   }
   function sync(now){
     if(!playing)return;
-    seconds=Math.max(0,Math.min(duration,silent?(now-origin)/1000:track.currentTime));
+    seconds=Math.max(0,Math.min(duration,silent?(now-origin)*rate/1000:track.currentTime));
   }
   function finish(){
     if(gone)return;
@@ -313,7 +391,7 @@ export function mountFilm(element,start=0){
     if(yes){
       if(seconds>=duration)seek(0);
       playing=true;
-      if(silent){origin=performance.now()-seconds*1000}
+      if(silent){origin=performance.now()-seconds*1000/rate}
       else{
         message();
         if(Math.abs(track.currentTime-seconds)>.04)track.currentTime=seconds;
@@ -335,13 +413,13 @@ export function mountFilm(element,start=0){
     seconds=Math.max(0,Math.min(duration,value));
     if(seconds>=duration){finish();return}
     if(!silent)track.currentTime=seconds;
-    origin=performance.now()-seconds*1000;draw();update();
+    origin=performance.now()-seconds*1000/rate;draw();update();
   }
   function unavailable(){
     if(gone||silent)return;
     seq++;silent=true;track.pause();sound.disabled=true;
     sound.innerHTML=quiet;sound.setAttribute('aria-label','Ton nicht verfügbar');
-    origin=performance.now()-seconds*1000;
+    origin=performance.now()-seconds*1000/rate;
     message('Ton konnte nicht geladen werden. Der Film läuft mit Untertiteln. Öffne ihn für einen neuen Versuch erneut.');
   }
   function volume(){
@@ -359,15 +437,17 @@ export function mountFilm(element,start=0){
   buttons.forEach((b,i)=>b.onclick=()=>seek(points[i*3]));
   toggle.onclick=()=>run(!playing);
   back.onclick=()=>seek(0);
-  sound.onclick=()=>{track.muted=!track.muted;volume()};
+  sound.onclick=()=>{muted=track.muted=!track.muted;volume()};
   slider.step='0.001';slider.oninput=()=>seek(Number(slider.value));
   const hide=()=>{if(document.hidden)run(false)};
   document.addEventListener('visibilitychange',hide);
-  const observer=new ResizeObserver(size);observer.observe(host);volume();size();
+  window.addEventListener("resize",size);const observer=new ResizeObserver(size);observer.observe(host);volume();size();
   if(track.error)unavailable();
-  if(start)seek(seconds);
+  if(seconds>0)seek(seconds);
   run(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   return ()=>{
+    dialog?.classList.remove('cinema');dialog?.removeEventListener('cancel',cancel);
+    window.removeEventListener('resize',size);
     gone=true;seq++;playing=false;cancelAnimationFrame(frame);
     track.onpause=track.onended=track.onloadedmetadata=track.onerror=track.onwaiting=track.onplaying=null;
     track.pause();track.removeAttribute('src');track.load();

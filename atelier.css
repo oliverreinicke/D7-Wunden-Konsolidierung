@@ -238,3 +238,13 @@ body.learning #bar{z-index:1}
 @media(max-width:360px){#desk .wbTabs button{padding:5px 4px;font-size:12px}#sheet button.watch{gap:7px;padding:12px}#sheet .watch span{flex-shrink:0}}
 
 .wb svg{stroke:none;stroke-linecap:butt;stroke-linejoin:round}
+
+#desk.cinema{width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100vh;max-height:100dvh;margin:0;border-radius:0;background:#112f30}
+#desk.cinema .strip,#desk.cinema #sheet>:not(#movie){display:none}
+#desk.cinema #sheet{padding:0;min-height:100%;display:flex;align-items:center}
+#desk.cinema #movie{width:100%;background:#f8f8f2;padding:0}
+#sheet .studyLink{width:100%;margin-top:10px;border-radius:12px;min-height:43px;background:#e4f0e9;color:#154940;padding:8px 14px;font-size:14px;justify-content:space-between;text-align:left}
+#sheet .studyLink:hover{background:#d4e9dd}
+#sheet .studyLink span{font-size:18px}
+#desk .wb .wbTabs,#desk .wb .wbMore,#desk .wb .wbCompare,#desk .wb .wbCaption{scroll-margin-top:60px}
+#movie{width:100%;min-width:0}

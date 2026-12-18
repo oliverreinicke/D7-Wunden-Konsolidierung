@@ -12,7 +12,7 @@ Herr Germanier ist 79 und möchte nach einer längeren Krankheit wieder mobiler 
 1. Starte am Schuleingang. Gehe zum Atelier 5 oder wähle die Abkürzung. Nur dort findest du die Lernstationen.
 2. Wähle am Whiteboard **Fall & Umfeld** einen der fünf Blickwinkel. Vergleiche die allgemeine Aussage mit der Situation von Herrn Germanier. Unterscheide Angaben aus dem Fall von Vermutungen.
 3. Besuche die drei Personen in beliebiger Reihenfolge. Klicke auf eine Person oder öffne **Stationen**. Du kannst nach jeder Antwort pausieren.
-4. Vergleiche am Whiteboard **Wundwissen** die drei Wundarten und beide Arten des Wundverschlusses. Unter **Phasen** kannst du zuerst die Abbildungen selbst benennen. Decke die Begriffe auf und springe zum passenden Filmkapitel. Diese Übung ist unbewertet. Der 48-sekündige Lernfilm hat deutsche Sprachausgabe und Untertitel. Über das Lautsprechersymbol kannst du den Ton aus- und wieder einschalten. Die schematische Animation zeigt eine andere, tiefere Wunde.
+4. Vergleiche am Whiteboard **Wundwissen** die drei Wundarten und beide Arten des Wundverschlusses. Unter **Phasen** kannst du zuerst die Abbildungen selbst benennen. Decke die Begriffe auf und springe zum passenden Filmkapitel. Diese Übung ist unbewertet. Der 48-sekündige Lernfilm hat deutsche Sprachausgabe und Untertitel. Mit **Grossansicht** kannst du den Film im ganzen Fenster anschauen. Wähle im Player das Tempo (0,8×, 1× oder 1,25×). Du kannst den Ton auch ausschalten. Die schematische Animation zeigt eine andere, tiefere Wunde.
 5. Öffne über die Punkteanzeige **Mein Ergebnis**. Lies die Begründungen und übe offene Fragen nochmals. Erkläre danach einer zweiten Person, welche Information du beim nächsten Kontakt mit Herrn Germanier erfragen würdest und weshalb.
 
 | Gespräch | Schwerpunkt | Aufgaben |
@@ -25,7 +25,7 @@ Herr Germanier ist 79 und möchte nach einer längeren Krankheit wieder mobiler 
 
 Die 12 Wissensfragen und 18 Vernetzungsfragen geben je einen Punkt. Jede vollständig richtige Antwort im ersten Versuch zählt. Bei sieben Mehrfachauswahlen brauchst du alle richtigen Antworten, bei der Sortieraufgabe die richtige Abfolge. Die Antwortmöglichkeiten werden gemischt.
 
-Nach jeweils fünf Aufgaben pro Gespräch siehst du eine Zwischenbilanz. Das Fehlertraining hält separat fest, welche Aufgaben du danach lösen konntest. Es verändert die ursprüngliche Punktzahl nicht. Das Spiel dient der Selbstkontrolle und vergibt keine Note.
+Nach jeweils fünf Aufgaben pro Gespräch siehst du eine Zwischenbilanz. Bei einer falschen Antwort führt ein Link zur passenden Stelle auf dem Whiteboard oder im Film. Über **Zurück zur Antwort** kommst du zu deiner Auswahl und der Begründung zurück. Das funktioniert auch im Rückblick. Das Fehlertraining hält separat fest, welche Aufgaben du danach lösen konntest. Es verändert die ursprüngliche Punktzahl nicht. Das Spiel dient der Selbstkontrolle und vergibt keine Note.
 
 Der Lernstand bleibt im lokalen Speicher dieses Browsers, sofern dieser verfügbar ist. Das Spiel verlangt keine Anmeldung und versendet keine Antworten. Auf gemeinsam genutzten Geräten kannst du unter **Mein Ergebnis** einen neuen Durchgang starten.
 

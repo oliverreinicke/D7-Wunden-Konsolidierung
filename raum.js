@@ -3,7 +3,7 @@ export const solids=[[.55,14.15],[-3.66,13.83],[-1.12,15.12]];
 const anchors=[...solids,[2.425,16.21],[-6.055,14.09]];
 const names=['Lara','Noah','Frau Keller','Fall & Umfeld','Wundwissen'];
 const activate=i=>window.dispatchEvent(new CustomEvent('station',{detail:i}));
-import {phaseImage,filmSeconds} from './film.js?v=ton1';
+import {phaseImage,filmSeconds} from './film.js?v=atelier3';
 function board(index,update){
  const c=document.createElement('canvas');c.width=1000;c.height=768;
  const x=c.getContext('2d'),b=index===4,ink='#143f3c',tone=b?'#a44427':'#106d61';

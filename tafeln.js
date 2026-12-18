@@ -1,5 +1,5 @@
 import {fall,tafeln} from './wissen.js';
-import {phaseImage,filmSeconds} from './film.js?v=ton1';
+import {phaseImage,filmSeconds} from './film.js?v=atelier3';
 
 const lenses=[
  ['Bedeutung','Eine Wunde kann selbstverständliche Dinge verändern. Wer beim Waschen oder Aufstehen Hilfe braucht, erlebt den eigenen Alltag anders.','Herr Germanier bedauert, dass er so viel Zeit im Bett verbringt. Was ihm besonders fehlt, ist noch offen.','Was würden Sie gerne wieder selbst machen?'],

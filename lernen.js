@@ -1,7 +1,7 @@
 import {team,tafeln,fall} from './wissen.js';
 import {keys,question,correct,record,stats} from './werten.js';
-import {mountFilm} from './film.js?v=ton1';
-import {casePanel,selectLens,knowledgePanel,drawPhases,reveal} from './tafeln.js?v=ton2';
+import {mountFilm} from './film.js?v=atelier3';
+import {casePanel,selectLens,knowledgePanel,drawPhases,reveal} from './tafeln.js?v=atelier3';
 
 const $=id=>document.getElementById(id);
 const body=document.body,desk=$('desk'),key='D7-Atelier5-v1';
@@ -86,14 +86,66 @@ function stations(){
  <div class="row">${quiet('Zurück in den Raum','close')}${mainBtn('Mein Ergebnis','summary')}</div>`,
  {open:b=>conversation(+b.dataset.index),b0:()=>board(0),b1:()=>board(1)});
 }
-function board(i,film=false,tab=0,start=0){
+// Nachschlagen bewahrt die ursprüngliche Auswahl samt Feedback und Scrollposition.
+const lookup=[
+ ['alltag','fall','druck','umgebung','druck','seele','heilung','seele','teilhabe','teilhabe'],
+ ['arten','arten','schluss','schluss','verlauf','arten','schluss','schluss','verlauf','schluss'],
+ ['phasen','reinigung','aufbau','vergleich','heilung','gerinnung','gefaesse','narbe','fluessigkeit','druck']
+];
+const targets={
+ alltag:['Alltag',0],fall:['Fall Germanier',0],druck:['Körper und Druck',1],seele:['Seele und Intimsphäre',2],
+ teilhabe:['Soziale Teilhabe',3],umgebung:['Wohnumgebung',4],
+ arten:['Wundarten',-1,0],verlauf:['Akut oder chronisch?',-1,0],schluss:['Wundverschluss',-1,1],
+ phasen:['Heilungsphasen',-1,2],vergleich:['Film und Fall vergleichen',-1,2],heilung:['Einflüsse auf die Heilung',-1,2],
+ reinigung:['Abwehrzellen',-1,2,2],aufbau:['Granulation',-1,2,3],gefaesse:['Neue Gefässe',-1,2,4],
+ gerinnung:['Blutstillung',-1,2,0],narbe:['Narbenreifung',-1,2,8],fluessigkeit:['Wundflüssigkeit',-1,2,1]
+};
+const material=k=>lookup[+k[0]][+k[2]];
+const hint=k=>{
+ const [name,,,cue]=targets[material(k)];
+ return `<button data-a="resource" class="studyLink">${cue!=null?'▶ Film':'Whiteboard'} · ${name} <span>↗</span></button>`;
+};
+let resume=null;
+desk.addEventListener('cancel',e=>{
+ if(resume&&!desk.classList.contains('cinema')){e.preventDefault();resume()}
+});
+desk.addEventListener('close',()=>{resume=null});
+function rememberPage(trigger){
+ const state={nodes:Array.from(desk.childNodes),handler:desk.onclick,offset:desk.scrollTop,
+  accent:desk.style.getPropertyValue('--accent'),wide:desk.classList.contains('wide')};
+ return ()=>{
+   stop();
+   desk.replaceChildren(...state.nodes);desk.onclick=state.handler;
+   desk.classList.toggle('wide',state.wide);desk.style.setProperty('--accent',state.accent);
+   desk.scrollTop=state.offset;trigger?.focus({preventScroll:true});
+ };
+}
+function resource(k){
+ const code=material(k),[,lens,tab=0,cue]=targets[code];
+ const restore=rememberPage(desk.querySelector('[data-a="resource"]'));
+ resume=()=>{resume=null;restore()};
+ board(lens<0?1:0,cue!=null,tab,0,cue);
+ if(lens>=0)selectLens(desk.querySelector('[data-a="lens"][data-i="'+lens+'"]'));
+ if(code==='heilung'||code==='verlauf')desk.querySelector('.wbMore').open=true;
+ const focus=code==='heilung'?'.wbMore':code==='vergleich'?'.wbCaption':code==='verlauf'?'.wbCompare':
+  lens>=0&&code!=='fall'?'.wbTabs':null;
+ if(focus)desk.querySelector(focus)?.scrollIntoView({block:'center'});
+}
+function board(i,film=false,tab=0,start=0,cue=start*3,previous=null){
+ // Keep the learner's open cards, focus and scroll position when coming back from a chapter.
+ const watch=(button,index=0)=>board(1,true,tab,index,index*3,resume?null:rememberPage(button));
  const t=tafeln[i],sub=i?(tab===2||film?'Auftrag 1.3 · Phasen der Wundheilung':'Auftrag 1.2 · Wundarten'):t.sub;
  page('Whiteboard '+(i+1),`${tag(sub)}<h2 id="topic">${film?'So schliesst sich die Wunde':t.title}</h2>
  ${film?`<div id="movie"></div><p class="note">${t.foot}</p>`:`${i?knowledgePanel(tab):casePanel()}<p class="ref">Zum Nachlesen gemäss Auftrag · Band 7, ${i?'Abschnitte 2.4 und 2.5':'S. 122–123'}</p>`}
- <div class="row">${quiet(film?'Zum Whiteboard':'Alle Stationen',film?'back':'list')}${mainBtn(film?'Zur Fallbesprechung':i?'Mit Noah sprechen':'Mit Lara sprechen','talk')}</div>`,
- {talk:()=>conversation(film?2:i),play:()=>board(1,true,tab),back:()=>board(i,false,tab),lens:selectLens,reveal,
-  scene:b=>board(1,true,2,+b.dataset.i),topic:b=>board(1,false,+b.dataset.i)},'#116157',true);
- if(film)pauseFilm=mountFilm($('movie'),start);
+ <div class="row">${resume?mainBtn('Zurück zur Antwort','resume'):quiet(film?'Zum Whiteboard':'Alle Stationen',film?'back':'list')}${resume?'':mainBtn(film?'Zur Fallbesprechung':i?'Mit Noah sprechen':'Mit Lara sprechen','talk')}</div>`,
+ {resume,close:resume||(()=>desk.close()),list:resume||stations,talk:()=>conversation(film?2:i),play:b=>watch(b),back:previous||(()=>board(i,false,tab)),lens:selectLens,reveal,
+  scene:b=>watch(b,+b.dataset.i),topic:b=>board(1,false,+b.dataset.i)},'#116157',true);
+ if(resume){
+   const back=desk.querySelector('[data-a="list"]');
+   back.innerHTML='← Zur Antwort';back.setAttribute('aria-label','Zurück zur Antwort');
+   desk.querySelector('.cross').hidden=true;
+ }
+ if(film)pauseFilm=mountFilm($('movie'),start,cue);
  else if(tab===2)drawPhases();
 }
 const who=i=>`<div class="by">${portrait(i)}<span><b>${team[i].name}</b><small>${team[i].rolle}</small></span></div>`;
@@ -148,6 +200,7 @@ function ask(k,training=false){
   }
   const s=all();
   $('foot').innerHTML=`<div id="explain" role="status" tabindex="-1" class="feedback ${ok?'':'miss'}"><b>${ok?'Richtig!':'Noch nicht ganz.'}</b>${ok?'':`<p><strong>Richtig ist</strong><br>${solution(q)}</p>`}<p>${q.grund}</p></div>
+   ${ok?'':hint(k)}
    <div class="row"><div class="muted">${s.right} von ${s.count} im ersten Versuch richtig${training?' · Übung':''}</div>${mainBtn(training?(ok?'Weiter':'Erneut üben'):j%5===4?'Bilanz':'Nächste Frage','next')}</div>`;
   $('explain').focus({preventScroll:true});$('foot').scrollIntoView({block:'nearest'});
  }
@@ -163,7 +216,7 @@ function ask(k,training=false){
  <details class="case"><summary>Fall Germanier nachlesen</summary><p>${fall}</p></details>
  <p class="rule">${rule}</p><div id="options">${order.map(a=>`<button data-a="pick" data-val="${a}" aria-pressed="false"><i></i><span>${q.optionen[a]}</span></button>`).join('')}</div>
  <div id="foot"><div class="row">${quiet('Pause','list')}<button id="submit" data-a="check" class="mainbtn" disabled>Antwort prüfen <b>→</b></button></div></div>`,
- {pick:select,check,next},p.farbe);
+ {pick:select,check,next,resource:()=>resource(k)},p.farbe);
 }
 function checkpoint(i,j){
  const list=ids(i),s=stats(log,list.slice(j-4,j+1)),n=list.find(k=>!log[k]),other=team.findIndex((p,r)=>ids(r).some(k=>!log[k]));
@@ -176,8 +229,9 @@ function review(list,at){
  const k=list[at],q=question(k),a=log[k],ok=correct(k,a.first);
  page(`Rückblick · ${at+1}/${list.length}`,`${tag(team[+k[0]].name+' · '+q.tag)}<h2 id="topic" class="question">${q.frage}</h2>
  <div class="feedback ${ok?'':'miss'}"><b>${ok?'Richtig':a.fixed?'Nachgeübt':'Noch offen'}</b><p>Deine erste Antwort<br>${a.first.map(x=>q.optionen[x]).join(q.art==='folge'?' → ':' · ')}</p>${ok?'':`<p><strong>Lösung</strong><br>${solution(q)}</p>`}<p>${q.grund}</p></div>
+ ${ok?'':hint(k)}
  <div class="row">${quiet(at?'Vorherige':'Ergebnis',at?'prev':'summary')}${mainBtn(at+1===list.length?'Ergebnis':'Weiter',at+1===list.length?'summary':'next')}</div>`,
- {prev:()=>review(list,at-1),next:()=>review(list,at+1)});
+ {resource:()=>resource(k),prev:()=>review(list,at-1),next:()=>review(list,at+1)});
 }
 function summary(){
  const s=all(),done=keys.filter(k=>log[k]);
