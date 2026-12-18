@@ -62,7 +62,7 @@ const canvas=$('view');
 const fail=err=>{console.error(err);still('3D ist gerade nicht verfügbar. Du kannst alle 13 Orte als Bilder ansehen.')};
 canvas.addEventListener('webglcontextlost',()=>fail('WebGL'));
 let timer=setTimeout(()=>{$('msg').textContent='3D lädt · Orte schon wählbar'},10500);
-Promise.all([import('./rundgang.js'),fetch('./campus.bin')]).then(async ([viewer,response])=>{
+Promise.all([import('./rundgang.js?v=ton1'),fetch('./campus.bin')]).then(async ([viewer,response])=>{
  if(!response.ok)throw Error('Modell fehlt');
  const source=new Uint8Array(await response.arrayBuffer());
  const data=source[0]===31 && source[1]===139 ? await new Response(new Blob([source]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : source.buffer;

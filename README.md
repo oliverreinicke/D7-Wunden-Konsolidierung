@@ -10,9 +10,9 @@ Herr Germanier ist 79 und möchte nach einer längeren Krankheit wieder mobiler 
 ## Dein Auftrag
 
 1. Starte am Schuleingang. Gehe zum Atelier 5 oder wähle die Abkürzung. Nur dort findest du die Lernstationen.
-2. Lies am Whiteboard **Fall & Umfeld** nach, was über Herrn Germanier bekannt ist. Unterscheide Angaben aus dem Fall von Vermutungen.
+2. Wähle am Whiteboard **Fall & Umfeld** einen der fünf Blickwinkel. Vergleiche die allgemeine Aussage mit der Situation von Herrn Germanier. Unterscheide Angaben aus dem Fall von Vermutungen.
 3. Besuche die drei Personen in beliebiger Reihenfolge. Klicke auf eine Person oder öffne **Stationen**. Du kannst nach jeder Antwort pausieren.
-4. Nutze bei Bedarf das Whiteboard **Wundwissen** und den 48 Sekunden langen, stummen Lernfilm. Du kannst die drei Kapitel einzeln aufrufen, anhalten und nochmals ansehen. Die schematische Animation zeigt eine andere, tiefere Wunde.
+4. Vergleiche am Whiteboard **Wundwissen** die drei Wundarten und beide Arten des Wundverschlusses. Unter **Phasen** kannst du zuerst die Abbildungen selbst benennen. Decke die Begriffe auf und springe zum passenden Filmkapitel. Diese Übung ist unbewertet. Der 48-sekündige Lernfilm hat deutsche Sprachausgabe und Untertitel. Über das Lautsprechersymbol kannst du den Ton aus- und wieder einschalten. Die schematische Animation zeigt eine andere, tiefere Wunde.
 5. Öffne über die Punkteanzeige **Mein Ergebnis**. Lies die Begründungen und übe offene Fragen nochmals. Erkläre danach einer zweiten Person, welche Information du beim nächsten Kontakt mit Herrn Germanier erfragen würdest und weshalb.
 
 | Gespräch | Schwerpunkt | Aufgaben |
@@ -33,12 +33,13 @@ Der Lernstand bleibt im lokalen Speicher dieses Browsers, sofern dieser verfügb
 
 Mit WASD gehen und mit gedrückter Maustaste die Blickrichtung ändern. Auf dem Touchscreen den Steuerkreis nutzen und zum Umsehen über das Bild streichen. Im Atelier öffnet auch die Taste E die Stationsübersicht. Geräte ohne WebGL können die [Bildansichten](https://oliverreinicke.github.io/D7-Wunden-Konsolidierung/?bilder=1) und dort im Atelier 5 die Schaltfläche **Stationen** nutzen.
 
-Eigenständige Fassung des FaGe Campus mit angenäherten Räumen. Die Gesprächsfiguren sind fiktiv. Alle für das Spiel benötigten Dateien liegen in diesem Projekt. Für den lokalen Betrieb im Projektverzeichnis `python3 -m http.server 8000` starten und im Browser `http://localhost:8000/` öffnen. Die 3D-Darstellung verwendet [Three.js](LICENSE-Three.txt).
+Eigenständige Fassung des FaGe Campus mit angenäherten Räumen. Die Figuren und die illustrative Gesprächsszene sind fiktiv und KI-generiert. Die schematischen Wundabbildungen wurden für diese Übung neu gezeichnet. Die deutsche Sprachaufnahme wurde mit dem freien Sprachmodell [Piper, Thorsten high](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high) erzeugt. Der Film spielt die fertige Tonspur lokal im Browser ab. Audio und Animation bleiben bei Kapitelwechsel und Pause synchron. Alle für das Spiel benötigten Dateien liegen in diesem Projekt. Für den lokalen Betrieb im Projektverzeichnis `python3 -m http.server 8000` starten und im Browser `http://localhost:8000/` öffnen. Die 3D-Darstellung verwendet [Three.js](LICENSE-Three.txt).
 
 ## Fachliche Orientierung
 
 Die Fallarbeit orientiert sich an den Aufträgen 1.1 bis 1.3 des ersten Unterrichtstags. Die Lehrmittelhinweise im Spiel stammen aus diesen Aufträgen. Für den Praxisalltag gelten der individuelle Pflegeplan, die betrieblichen Vorgaben und die eigenen Kompetenzen.
 
+- [Öffentliches Gesundheitsportal Österreich – Wunden und Wundversorgung](https://www.gesundheit.gv.at/krankheiten/verletzungen/wunden-wundheilung.html)
 - [Initiative Chronische Wunden – Definitionen](https://www.icwunden.de/wundwissen/standards-definitionen/)
 - [NPIAP – Einteilung von Druckverletzungen](https://npiap.com/resource/resmgr/online_store/npiap_pressure_injury_stages.pdf)
 - [NICE – Dekubitusprophylaxe und Versorgung](https://www.nice.org.uk/guidance/cg179/chapter/Recommendations)

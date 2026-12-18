@@ -172,3 +172,67 @@ body.learning #bar{z-index:1}
  #sheet .row button{white-space:normal}
 }
 @media(pointer:coarse) and (max-width:600px){body.learning #hint{max-width:68vw;margin-left:24vw}}
+
+/* Unterrichtstag 1 – Zwei Lernwände */
+#sheet .wb{color:#143936}
+.wb figure{margin:0}
+.wbPhoto{position:relative;border-radius:17px;overflow:hidden;background:#e7ede0}
+.wbPhoto img{width:100%;height:auto;aspect-ratio:3.15;object-fit:cover;object-position:50% 28%;display:block}
+.wbPhoto figcaption{position:absolute;bottom:11px;left:13px;background:#143634eb;color:white;font-size:13px;padding:6px 12px;border-radius:40px;font-weight:600}
+#desk .wb h3{line-height:1.3}
+#desk .wb>h3{font-size:20px;margin:21px 0 10px}
+#desk .wb p{font-size:15px;line-height:1.48}
+#desk .wb .wbTask{margin:14px 0;color:#274943}
+.wbTabs{background:#e6eee9;padding:4px;display:flex;flex-wrap:wrap;gap:4px;border-radius:13px;margin:10px 0 14px}
+#desk .wbTabs button{color:#33534d;flex:auto;border-radius:10px;font-size:14px;min-height:38px;padding:6px 10px}
+#desk .wbTabs button:hover{background:#ffffffa8}
+#desk .wbTabs button[aria-pressed=true]{background:#184c46;color:#fff;box-shadow:0 2px 7px #15393216}
+.wbCompare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0 10px}
+.wbCompare>div{border-radius:14px;background:#e4f0eb;padding:16px;min-width:0}
+.wbCompare>div+div{background:#f8ebdd}
+.wbCompare b{font-weight:720;color:#1c6259}
+.wbCompare>div+div b{color:#944528}
+#desk .wbCompare p,#desk .wbTriptych p,#desk .wbSeq p{margin:5px 0 0;color:#22443f;font-size:14.5px}
+#desk .wb summary{cursor:pointer;font-size:14px;color:#175951;font-weight:650;padding:8px 0}
+.wbMore{border:1px solid #ceddd6;border-radius:13px;background:#fff;margin:9px 0;padding:4px 14px}
+#desk .wbMore p{margin:1px 0 10px}
+.wbTriptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wbTriptych article,.wbSeq{border:1px solid #d7e2da;border-radius:15px;background:white;overflow:hidden}
+.wbTriptych article>div{padding:12px}
+#desk .wbTriptych article>div b{display:block;margin:5px 0 3px;font-size:12.5px;color:#995032}
+#desk .wbTriptych article>div p{font-size:14px}
+.wb svg,.wb canvas{width:100%;height:auto;display:block;background:#fbf9f3}
+#desk .wb .wbCaption{font-size:12.5px;color:#4d655e;margin:9px 0 0}
+.wbSeq{padding:14px;margin:10px 0}
+.wbSeq>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin:10px 0}
+.wbSeq figure{position:relative;min-width:0}
+.wbSeq figure+figure::before{position:absolute;top:30%;left:-14px;content:'›';font-size:20px;color:#3e7064}
+.wbSeq svg{border-radius:7px}
+.wbSeq figcaption{font-size:13px;color:#31564c;text-align:center;font-weight:600;margin-top:4px}
+#desk .wbSeq summary{padding-bottom:1px}
+#desk .wb .flip{width:100%;padding:0 0 11px;display:block;text-align:center;background:#edf4f0;min-height:48px}
+#desk .wb .flip:hover{background:#e4f2cf}
+#desk .wb .flip:focus-visible{outline-offset:-3px}
+#desk .wb .flip strong{display:block;padding:10px 4px 2px;font-size:14px}
+#desk .wb .flip small{font-size:12px;color:#305f58}
+#desk .wb .scenelink{font-size:13px;min-height:36px;color:#105f55;background:#e5f1e9;border-radius:10px;padding:5px 11px;margin-top:9px}
+@media(max-width:700px){
+ .wbPhoto img{aspect-ratio:2.1}
+ #desk .wbTabs button{font-size:13px;padding:6px}
+ .wbTriptych{display:flex;flex-direction:column}
+ .wbTriptych:not(.wbPhases) article{display:grid;grid-template-columns:35% auto;align-items:center}
+ .wbTriptych:not(.wbPhases) svg{border-radius:0 10px 10px 0}
+ .wbPhases .flip canvas{max-width:350px;margin:auto}
+ .wbCompare{grid-template-columns:1fr;gap:6px}
+ .wbCompare>div{padding:12px}
+ .wbSeq{padding:10px}
+ .wbSeq>div{gap:11px}
+ .wbSeq figure+figure::before{left:-9px;font-size:15px}
+ .wbSeq figcaption{font-size:11px;overflow-wrap:anywhere}
+ #desk .wb .wbTask{font-size:14px}
+ #desk .wb p{font-size:14px}
+ #desk .wb .wbTriptych article>div{padding:11px}
+ #desk .wb .wbTriptych article h3{font-size:16px}
+ .wbPhoto figcaption{bottom:7px;left:8px;font-size:11px}
+}
+@media(max-width:360px){#desk .wbTabs button{padding:5px 4px;font-size:12px}#sheet button.watch{gap:7px;padding:12px}#sheet .watch span{flex-shrink:0}}

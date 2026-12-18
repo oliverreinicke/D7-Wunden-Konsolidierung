@@ -1,19 +1,28 @@
 // A seekable cross-section.  Time is film time, never a clinical timetable.
 // Background: https://www.ncbi.nlm.nih.gov/books/NBK535406/
 // https://www.ncbi.nlm.nih.gov/books/NBK248356/ (Phases of Normal Wound Healing)
-const duration = 48;
-const chapters = ['Exsudation', 'Granulation', 'Epithelisierung'];
-const captions = [
-  [0, 'Blutstillung', 'Zuerst bilden Blutplättchen und Fibrin ein Gerinnsel. So kommt die Blutung zum Stillstand.'],
-  [5.5, 'Wundflüssigkeit', 'Flüssigkeit tritt aus kleinen Gefässen aus. In dieser Reinigungsphase gelangen auch Abwehrzellen zur Wunde.'],
-  [11, 'Abwehrzellen', 'Abwehrzellen nehmen Keime und Zellreste auf. Damit bereiten sie den Gewebeaufbau vor.'],
-  [16, 'Granulationsgewebe', 'Am Wundgrund wächst neues Bindegewebe. Der Gewebeverlust wird allmählich ausgefüllt.'],
-  [21.5, 'Neue Gefässe', 'Feine Blutgefässe wachsen ein. Sie versorgen das neue Gewebe mit Sauerstoff und Nährstoffen.'],
-  [27, 'Wundränder', 'Die Wundränder nähern sich an. Während sich die Tiefe noch füllt, beginnt bereits der Verschluss an der Oberfläche.'],
-  [32, 'Neues Epithel', 'Vom Wundrand aus wandern Zellen der Oberhaut über das Granulationsgewebe. Die neue Schicht ist noch dünn.'],
-  [37.5, 'Hautbarriere', 'Das neue Epithel schliesst die letzte Lücke. Die junge Haut ist zunächst empfindlich.'],
-  [43, 'Narbenreifung', 'Die Oberfläche ist geschlossen. Darunter baut sich das Narbengewebe weiter um. Die Phasen überlappen sich.']
-];
+const points=[0,7.669,12.282,18.356,23.676,28.903,33.012,39.008,43.493,47.741];
+const duration=points.at(-1);
+const frames=[0,5.5,11,16,21.5,27,32,37.5,43,48];
+const chapters = ['Exsudation','Granulation','Epithelisierung'];
+const labels=['Blutstillung','Wundflüssigkeit','Abwehrzellen','Granulationsgewebe','Neue Gefässe','Wundränder','Neues Epithel','Hautbarriere','Narbenreifung'];
+const captions=[
+  "Schau mal, hier unten in der Wunde. Blutplättchen und ein Netz aus Fibrin bilden ein Gerinnsel. Dadurch hört die Blutung auf.",
+  "Aus kleinen Gefässen tritt Flüssigkeit aus. Das nennt man Exsudation.",
+  "Siehst du die hellen Zellen? Das sind Abwehrzellen. Sie nehmen Keime und Zellreste auf.",
+  "Jetzt kommt die Granulation. Die Wunde füllt sich von unten her mit neuem Bindegewebe.",
+  "Darin wachsen feine Blutgefässe. Sie bringen Sauerstoff und Nährstoffe ins Gewebe.",
+  "Schau dir die Wundränder an. Sie rücken langsam näher zusammen.",
+  "Von beiden Seiten schieben sich Zellen der Oberhaut über das neue Gewebe. Das ist die Epithelisierung.",
+  "Jetzt ist die Oberfläche geschlossen. Doch die junge Haut ist noch empfindlich.",
+  "Und obwohl die Haut schon zu ist, reift die Narbe darunter weiter."
+].map((s,i)=>[points[i],labels[i],s]);
+export const filmSeconds=Math.ceil(duration);
+function cueAt(t){return captions.reduce((m,c,i)=>t>=c[0]?i:m,0)}
+function pictureAt(t,i){
+  const relative=clamp((t-points[i])/(points[i+1]-points[i]));
+  return frames[i]+relative*(frames[i+1]-frames[i]);
+}
 const clamp = x => Math.max(0, Math.min(1,x));
 function step(a,b,t){ const k=clamp((t-a)/(b-a));return k*k*(3-2*k); }
 const wave = Math.sin;
@@ -21,6 +30,8 @@ const icon = p => '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="
 const pause=icon('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>');
 const play=icon('<path d="M6 3.5v17l14-8.5z"/>');
 const replay=icon('<path d="M5.3 7.6A8 8 0 1 1 4 14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"/><path d="M2 3v8h8z"/>');
+const loud=icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
+const quiet=icon('<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="m15 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/>');
 const clock=t=>'0:'+String(Math.floor(t)).padStart(2,'0');
 const template=`
 <style>
@@ -45,12 +56,15 @@ footer button:hover{box-shadow:0 0 0 2px #78b7ac}
 footer button:first-child{background:#126d64;color:white}
 input{flex:1;min-width:18px;width:40px;height:32px;accent-color:#14736c}
 time{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#status{font-size:13px;background:#fff0d5;padding:9px 12px;margin:0 10px 10px;border-radius:8px}
+footer button:disabled{opacity:.5;cursor:default}
 aside{font-size:12px;margin:6px 3px;color:#456765;text-align:center}
 @container movie (max-width:420px){
 header{padding:9px 8px 5px}strong{font-size:14px}
 nav{padding:3px 5px;gap:3px}nav button{font-size:11.5px}
 figcaption{font-size:14px;padding:8px 11px 2px;min-height:87px}
-footer{padding:4px 8px 8px;gap:5px}
+footer{padding:4px 7px 8px;gap:4px}
+footer button{padding:0;min-width:33px;height:33px}time{font-size:11px}
 }
 </style>
 <div style="container:movie / inline-size">
@@ -64,9 +78,12 @@ footer{padding:4px 8px 8px;gap:5px}
 <footer>
 <button type="button" aria-label="Abspielen">${play}</button>
 <button type="button" aria-label="Zurück zum Anfang" title="Zurück zum Anfang">${replay}</button>
-<input type="range" aria-label="Filmposition" min="0" max="48" step="0.1" value="0">
-<time>0:00 / 0:48</time>
+<input type="range" aria-label="Filmposition" min="0" max="${duration}" step="0.1" value="0">
+<time>0:00 / ${clock(filmSeconds)}</time>
+<button type="button" id="sound" aria-label="Ton ausschalten">${loud}</button>
 </footer>
+<div id="status" role="status" hidden></div>
+<audio preload="auto" src="./wundheilung.mp3"></audio>
 </section>
 <aside>Schematisches Beispiel einer tiefen Wunde · Die Phasen überlappen sich.</aside>
 </div>`;
@@ -214,6 +231,7 @@ function crossSection(ctx,t,cue,width){
       ribbon(a,b,x=>epi(x)-1,x=>epi(x)+2,'#ffbb9b');
     }
   }
+  if(cue<0)return;
   // A single pointer, synchronised to the subtitle.
   const targets=[[mid,bed(mid)-17],[mid+12,bed(mid)-53],[mid+3*wave(t*.91),bed(mid)-22],[mid,bed(mid)+5],[mid,bed(mid)+27],[x0,85],[x0+radius*cover*.63,epi(x0+radius*cover*.63)+3],[mid,epi(mid)+3],[mid,149]];
   const [px,py]=targets[cue], label=captions[cue][1];
@@ -227,28 +245,37 @@ function crossSection(ctx,t,cue,width){
   ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(label,lx,27);
 }
 
-export function mountFilm(element){
-  const host=document.createElement('div');
-  const box=host.attachShadow({mode:'open'});
+// Reuse the film's actual drawings on the two surfaces of the whiteboard.
+export function phaseImage(canvas,phase){
+  const ctx=canvas.getContext('2d');
+  canvas.width=904;canvas.height=464;
+  ctx.setTransform(2,0,0,2,0,-126);
+  ctx.fillStyle='#f8f8f2';ctx.fillRect(0,0,452,295);
+  crossSection(ctx,[12.6,24.8,37.2][phase],-1,452);
+}
+export function mountFilm(element,start=0){
+  const host=document.createElement('div'),box=host.attachShadow({mode:'open'});
   box.innerHTML=template;
   element.replaceChildren(host);
   const get=s=>box.querySelector(s);
   const canvas=get('canvas'),ctx=canvas.getContext('2d');
   const toggle=get('footer button'),back=get('footer button + button'),slider=get('input'),time=get('time');
-  const buttons=[...box.querySelectorAll('nav button')];
-  let width=700,seconds=0,playing=false,origin=0,frame=0,lastCue=-1,lastDraw=-1;
+  const buttons=[...box.querySelectorAll('nav button')], track=get('audio'),sound=get('#sound'),status=get('#status');
+  let width=700,seconds=points[start*3]||0,playing=false,origin=0,frame=0,lastCue=-1,lastDraw=-1;
+  let gone=false,silent=false,seq=0;
+  function message(s=''){status.textContent=s;status.hidden=!s}
   function draw(){
-    const cue=captions.reduce((m,c,i)=>seconds>=c[0]?i:m,0);
+    const cue=cueAt(seconds);
     if(cue!==lastCue){
       lastCue=cue;
       get('figcaption').textContent=captions[cue][2];
       canvas.setAttribute('aria-label','Hautquerschnitt · '+captions[cue][1]);
       buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.floor(cue/3))));
     }
-    crossSection(ctx,seconds,cue,width);
-    time.textContent=clock(seconds)+' / 0:48';
-    slider.value=seconds.toFixed(1);
-    slider.setAttribute('aria-valuetext',Math.floor(seconds)+' von 48 Sekunden');
+    crossSection(ctx,pictureAt(seconds,cue),cue,width);
+    time.textContent=clock(seconds>=duration?filmSeconds:seconds)+' / '+clock(filmSeconds);
+    slider.value=String(seconds);
+    slider.setAttribute('aria-valuetext',(seconds>=duration?filmSeconds:Math.floor(seconds))+' von '+filmSeconds+' Sekunden');
   }
   function size(){
     const css=Math.max(245,host.clientWidth);
@@ -263,29 +290,87 @@ export function mountFilm(element){
     toggle.setAttribute('aria-label',label);toggle.title=label;
     toggle.innerHTML=playing?pause:seconds>=duration?replay:play;
   }
-  function tick(now){
+  function sync(now){
     if(!playing)return;
-    seconds=Math.min(duration,Math.max(0,(now-origin)/1000));
-    if(now-lastDraw>=32||seconds===duration){draw();lastDraw=now}
-    if(seconds===duration){playing=false;update()}else frame=requestAnimationFrame(tick);
+    seconds=Math.max(0,Math.min(duration,silent?(now-origin)/1000:track.currentTime));
+  }
+  function finish(){
+    if(gone)return;
+    seconds=duration;playing=false;seq++;cancelAnimationFrame(frame);
+    track.pause();draw();update();
+  }
+  function tick(now){
+    if(gone||!playing)return;
+    sync(now);
+    if(seconds>=duration){finish();return}
+    if(now-lastDraw>=32){draw();lastDraw=now}
+    frame=requestAnimationFrame(tick);
   }
   function run(yes){
+    if(gone)return;
+    const token=++seq;
     cancelAnimationFrame(frame);
-    playing=yes;
-    if(playing){
-      if(seconds>=duration)seconds=0;
-      origin=performance.now()-seconds*1000;frame=requestAnimationFrame(tick);
+    if(yes){
+      if(seconds>=duration)seek(0);
+      playing=true;
+      if(silent){origin=performance.now()-seconds*1000}
+      else{
+        message();
+        if(Math.abs(track.currentTime-seconds)>.04)track.currentTime=seconds;
+        track.play().catch(err=>{
+          if(gone||token!==seq||err.name==='AbortError')return;
+          if(err.name==='NotAllowedError'){
+            run(false);message('Tippe auf Abspielen, um den Film mit Ton zu starten.');
+          }else unavailable();
+        });
+      }
+      frame=requestAnimationFrame(tick);
+    }else{
+      sync(performance.now());playing=false;track.pause();draw();
     }
     update();
   }
-  function seek(t){seconds=t;origin=performance.now()-seconds*1000;draw();if(t>=duration)run(false);else update()}
-  buttons.forEach((b,i)=>b.onclick=()=>seek(i*16));
+  function seek(value){
+    if(gone)return;
+    seconds=Math.max(0,Math.min(duration,value));
+    if(seconds>=duration){finish();return}
+    if(!silent)track.currentTime=seconds;
+    origin=performance.now()-seconds*1000;draw();update();
+  }
+  function unavailable(){
+    if(gone||silent)return;
+    seq++;silent=true;track.pause();sound.disabled=true;
+    sound.innerHTML=quiet;sound.setAttribute('aria-label','Ton nicht verfügbar');
+    origin=performance.now()-seconds*1000;
+    message('Ton konnte nicht geladen werden. Der Film läuft mit Untertiteln. Öffne ihn für einen neuen Versuch erneut.');
+  }
+  function volume(){
+    sound.innerHTML=track.muted?quiet:loud;
+    sound.title=track.muted?'Ton einschalten':'Ton ausschalten';
+    sound.setAttribute('aria-label',sound.title);
+  }
+  track.onended=finish;
+  // Keep scrubbing usable while the first load still waits for media metadata.
+  track.onloadedmetadata=()=>{if(!silent&&!gone&&seconds>0&&Math.abs(track.currentTime-seconds)>.04)track.currentTime=seconds};
+  track.onerror=unavailable;
+  track.onwaiting=()=>{if(playing&&!silent)message('Ton wird geladen …')};
+  track.onplaying=()=>{if(!silent)message()};
+  track.onpause=()=>{if(playing&&!silent&&!gone&&track.paused&&!track.ended)run(false)};
+  buttons.forEach((b,i)=>b.onclick=()=>seek(points[i*3]));
   toggle.onclick=()=>run(!playing);
   back.onclick=()=>seek(0);
-  slider.oninput=()=>seek(Number(slider.value));
+  sound.onclick=()=>{track.muted=!track.muted;volume()};
+  slider.step='0.001';slider.oninput=()=>seek(Number(slider.value));
   const hide=()=>{if(document.hidden)run(false)};
   document.addEventListener('visibilitychange',hide);
-  const observer=new ResizeObserver(size);observer.observe(host);size();
+  const observer=new ResizeObserver(size);observer.observe(host);volume();size();
+  if(track.error)unavailable();
+  if(start)seek(seconds);
   run(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  return ()=>{cancelAnimationFrame(frame);playing=false;observer.disconnect();document.removeEventListener('visibilitychange',hide);host.remove()};
+  return ()=>{
+    gone=true;seq++;playing=false;cancelAnimationFrame(frame);
+    track.onpause=track.onended=track.onloadedmetadata=track.onerror=track.onwaiting=track.onplaying=null;
+    track.pause();track.removeAttribute('src');track.load();
+    observer.disconnect();document.removeEventListener('visibilitychange',hide);host.remove();
+  };
 }

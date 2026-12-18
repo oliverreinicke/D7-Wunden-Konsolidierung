@@ -1,4 +1,4 @@
-import {install,solids} from './raum.js';
+import {install,solids} from './raum.js?v=ton1';
 let studio;
 import * as T from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';

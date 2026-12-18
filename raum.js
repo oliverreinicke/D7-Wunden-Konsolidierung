@@ -3,21 +3,34 @@ export const solids=[[.55,14.15],[-3.66,13.83],[-1.12,15.12]];
 const anchors=[...solids,[2.425,16.21],[-6.055,14.09]];
 const names=['Lara','Noah','Frau Keller','Fall & Umfeld','Wundwissen'];
 const activate=i=>window.dispatchEvent(new CustomEvent('station',{detail:i}));
-function board(index){
+import {phaseImage,filmSeconds} from './film.js?v=ton1';
+function board(index,update){
  const c=document.createElement('canvas');c.width=1000;c.height=768;
- const x=c.getContext('2d'),b=index===4,ink='#143f3c',tone=b?'#b95731':'#137366';
+ const x=c.getContext('2d'),b=index===4,ink='#143f3c',tone=b?'#a44427':'#106d61';
+ const t=new T.CanvasTexture(c);t.anisotropy=4;t.colorSpace=T.SRGBColorSpace;
  x.fillStyle='#fffef9';x.fillRect(0,0,1000,768);
- x.fillStyle=tone;x.fillRect(65,77,125,10);x.font='bold 33px Helvetica';x.fillText('D7    /    '+(b?'WUNDHEILUNG':'FALLBESPRECHUNG'),65,151);
- x.fillStyle=ink;x.font='bold 76px Helvetica';x.fillText(b?'Wie heilt Haut?':'Herr Germanier',60,249);
- const lines=b?['Reinigung','Gewebeaufbau','Verschluss']:['79 Jahre','Wenig mobil','Dekubitus am Steissbein'];
- lines.forEach((t,i)=>{
-  const y=355+i*112;
-  x.fillStyle=b?['#f7c1a4','#ffcfc3','#b3e5d6'][i]:'#c8eacb';x.beginPath();x.arc(112,y,34,0,Math.PI*2);x.fill();
-  x.font='bold 36px Helvetica';x.fillStyle=ink;x.fillText(b?i+1:'+',101,y+12);
-  x.font='46px Helvetica';x.fillText(t,180,y+14);
- });
- x.fillStyle=tone;x.font='bold 30px Helvetica';x.fillText(b?'▶   48 s     ·     Lernfilm':'Worauf achtest du im Alltag?',72,700);
- const t=new T.CanvasTexture(c);t.anisotropy=4;t.colorSpace=T.SRGBColorSpace;return t;
+ x.fillStyle=tone;x.fillRect(55,52,90,10);x.font='bold 34px Helvetica';x.fillText(b?'1.2  /  1.3      WUNDWISSEN':'1.1      FALL & UMFELD',55,119);
+ x.fillStyle=ink;x.font='bold 83px Helvetica';x.fillText(b?'Wie heilt Haut?':'Herr Germanier',49,215);
+ function strip(img){
+   x.save();x.beginPath();x.roundRect(54,256,892,302,24);x.clip();
+   const w=img.naturalWidth, h=w*302/892;
+   x.drawImage(img,0,(img.naturalHeight-h)*.26,w,h,54,256,892,302);
+   x.restore();t.needsUpdate=true;update();
+ }
+ if(b){
+   ['Reinigung','Aufbau','Verschluss'].forEach((label,i)=>{
+     const sub=document.createElement('canvas');phaseImage(sub,i);
+     x.save();x.beginPath();x.roundRect(50+i*304,269,284,195,17);x.clip();x.drawImage(sub,50+i*304,269,284,195);x.restore();
+     x.fillStyle=ink;x.font='bold 40px Helvetica';x.textAlign='center';x.fillText(label,192+i*304,529);
+   });
+   x.textAlign='left';
+ }else{
+   const photo=new Image();photo.onload=()=>strip(photo);photo.src='./gespraech.png';
+   x.font='46px Helvetica';x.fillText('79 Jahre · Wenig mobil',55,357);x.fillText('Dekubitus am Steissbein',55,434);
+ }
+ x.fillStyle=b?'#f8e6d0':'#e1f0dd';x.beginPath();x.roundRect(53,606,894,99,23);x.fill();
+ x.fillStyle=tone;x.font='bold 42px Helvetica';x.fillText(b?'▶   Lernfilm mit Ton    ·    '+filmSeconds+' s':'Was fehlt ihm im Alltag?',92,671);
+ return t;
 }
 export function install(scene,update){
  const group=new T.Group();scene.add(group);
@@ -29,7 +42,7 @@ export function install(scene,update){
  const actors=[],buttons=[],ray=new T.Raycaster(),markers=document.getElementById('markers');
  anchors.forEach(([x,z],i)=>{
    const person=i<3, h=[1.7,1.84,1.74,1.14,1.14][i];
-   let tex=person?raw.clone():board(i);
+   let tex=person?raw.clone():board(i,update);
    if(person){
     tex.offset.set([.182,.49,.811][i]-.145,.014);
     tex.repeat.set(.29,.974);tex.anisotropy=4;tex.needsUpdate=true;

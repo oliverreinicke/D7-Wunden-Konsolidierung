@@ -1,6 +1,7 @@
 import {team,tafeln,fall} from './wissen.js';
 import {keys,question,correct,record,stats} from './werten.js';
-import {mountFilm} from './film.js';
+import {mountFilm} from './film.js?v=ton1';
+import {casePanel,selectLens,knowledgePanel,drawPhases,reveal} from './tafeln.js?v=ton1';
 
 const $=id=>document.getElementById(id);
 const body=document.body,desk=$('desk'),key='D7-Atelier5-v1';
@@ -55,7 +56,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyE'){e.preventDefault();stations()}
 });
 function stop(){if(pauseFilm){pauseFilm();pauseFilm=null}}
-desk.addEventListener('close',()=>{stop();refresh()});
+desk.addEventListener('close',()=>{if(!desk.open){stop();refresh()}});
 function page(label,html,actions={},accent='#155c56',wide=false){
  if(!inRoom())return;
  stop();
@@ -85,16 +86,15 @@ function stations(){
  <div class="row">${quiet('Zurück in den Raum','close')}${mainBtn('Mein Ergebnis','summary')}</div>`,
  {open:b=>conversation(+b.dataset.index),b0:()=>board(0),b1:()=>board(1)});
 }
-function board(i,film=false){
- let t=tafeln[i];
- page('Whiteboard '+(i+1),`${tag(t.sub)}<h2 id="topic">${film?'So schliesst sich die Wunde':t.title}</h2>
- ${film?`<div id="movie"></div><p class="note">${t.foot}</p>`:`<p class="lead">${t.text}</p>
- ${i?'<button class="watch" data-a="play"><span>▶</span><div>Lernfilm ansehen<small>48 Sekunden · Haut im Querschnitt</small></div><b>↗</b></button>':''}
- <div class="notes">${t.notes.map(([n,txt],j)=>`<article><i>0${j+1}</i><h3>${n}</h3><p>${txt}</p></article>`).join('')}</div>
- <p class="note">${t.foot}</p><p class="ref">Zum Nachlesen gemäss Auftrag · Band 7, ${i?'Abschnitte 2.4 und 2.5':'S. 122–123'}</p>`}
+function board(i,film=false,tab=0,start=0){
+ const t=tafeln[i],sub=i?(tab===2||film?'Auftrag 1.3 · Phasen der Wundheilung':'Auftrag 1.2 · Wundarten'):t.sub;
+ page('Whiteboard '+(i+1),`${tag(sub)}<h2 id="topic">${film?'So schliesst sich die Wunde':t.title}</h2>
+ ${film?`<div id="movie"></div><p class="note">${t.foot}</p>`:`${i?knowledgePanel(tab):casePanel()}<p class="ref">Zum Nachlesen gemäss Auftrag · Band 7, ${i?'Abschnitte 2.4 und 2.5':'S. 122–123'}</p>`}
  <div class="row">${quiet(film?'Zum Whiteboard':'Alle Stationen',film?'back':'list')}${mainBtn(film?'Zur Fallbesprechung':i?'Mit Noah sprechen':'Mit Lara sprechen','talk')}</div>`,
- {talk:()=>conversation(film?2:i),play:()=>board(i,true),back:()=>board(i)},'#116157',true);
- if(film)pauseFilm=mountFilm($('movie'));
+ {talk:()=>conversation(film?2:i),play:()=>board(1,true,tab),back:()=>board(i,false,tab),lens:selectLens,reveal,
+  scene:b=>board(1,true,2,+b.dataset.i),topic:b=>board(1,false,+b.dataset.i)},'#116157',true);
+ if(film)pauseFilm=mountFilm($('movie'),start);
+ else if(tab===2)drawPhases();
 }
 const who=i=>`<div class="by">${portrait(i)}<span><b>${team[i].name}</b><small>${team[i].rolle}</small></span></div>`;
 function conversation(i){
