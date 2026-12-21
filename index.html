@@ -66,6 +66,11 @@ body[data-mode="loading"] #wait:before{content:"";width:14px;height:14px;border-
 </style>
 <link rel="stylesheet" href="./atelier.css?v=atelier4">
 <link rel="preload" href="./team.png" as="image">
+<link rel="preload" href="./figuren/ruecken.webp" as="image" type="image/webp" fetchpriority="low">
+<link rel="preload" href="./figuren/rechts.webp" as="image" type="image/webp" fetchpriority="low">
+<link rel="preload" href="./figuren/links.webp" as="image" type="image/webp" fetchpriority="low">
+<link rel="preload" href="./figuren/halbrechts.webp" as="image" type="image/webp" fetchpriority="low">
+<link rel="preload" href="./figuren/halblinks.webp" as="image" type="image/webp" fetchpriority="low">
 <body data-mode="loading"><img id="still" src="./raum00.jpg?v=licht17" alt="Eingang Haus B" fetchpriority="high">
 <canvas id="view" tabindex="0" aria-label="Begehbares Schulmodell"></canvas>
 <div id="pins" hidden></div>
@@ -107,6 +112,6 @@ body[data-mode="loading"] #wait:before{content:"";width:14px;height:14px;border-
 <button id="way" class="glass" hidden>Atelier 5 <b>↗</b></button>
 <div id="hud" hidden><button id="result"></button><button id="stations">Stationen <span>⌄</span></button></div>
 <dialog id="desk" aria-labelledby="topic"></dialog>
-<script src="./start.js?v=atelier4"></script>
+<script src="./start.js?v=atelier5"></script>
 <script type="module" src="./lernen.js?v=atelier4"></script>
 </body></html>

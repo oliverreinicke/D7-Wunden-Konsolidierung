@@ -1,4 +1,4 @@
-import {people} from './personen.js?v=atelier4';
+import {people} from './personen.js?v=atelier5';
 import * as T from './three.module.min.js';
 export const solids=[[.55,14.15],[-3.66,13.83],[-1.12,15.12]];
 const anchors=[...solids,[2.425,16.21],[-6.055,14.09]];

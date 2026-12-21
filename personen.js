@@ -65,7 +65,7 @@ function silhouette(pixels,width,height,i,eye){
  return {sample,eye:(eye-top)/(foot-top),size:foot-top,width,height};
 }
 async function loadView([file,,eyes]){
- const url='./'+file+'.png';
+ const url='./'+file+(file==='team'?'.png':'.webp');
  const texture=await loader.loadAsync(url).catch(()=>loader.loadAsync(url+'?retry=1'));
  texture.colorSpace=T.SRGBColorSpace;
  texture.anisotropy=4;
