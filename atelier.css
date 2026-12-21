@@ -76,20 +76,54 @@ body.learning #bar{z-index:1}
 #sheet .entry,.by{display:flex;gap:13px;align-items:center;text-align:left}
 #sheet button.entry{justify-content:flex-start;width:100%;padding:12px 14px;background:white;border:1px solid var(--line);border-radius:16px;margin-top:8px}
 #sheet .entry>span:nth-child(2){flex:1}
-#sheet .entry .line{margin-top:6px;height:3px}
+#sheet .entry .line{margin-top:6px;height:4px}
 #sheet small{display:block;font-size:13px;font-weight:450;color:#506862}
 #sheet .entry em{font-style:normal;font-size:13px;color:#3d5d56}
-#sheet .boardrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-#sheet .boardrow button{border-radius:12px;background:#e5efe8;color:#234b42;flex-wrap:wrap;justify-content:flex-start;font-size:14px;gap:7px;padding:13px}
-#sheet .boardrow i,.notes i{font-size:11px;letter-spacing:1px;color:#507469;font-style:normal}
-#sheet .boardrow small{font-size:11px}
+/* Die Übersicht zeigt Lernmaterial und bewertete Gespräche getrennt. */
+#sheet .courseHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sheet .courseHead .eyebrow{white-space:nowrap;letter-spacing:.7px}
+#sheet .courseHead h2{margin:0;font-size:clamp(24px,3vw,31px)}
+#sheet .scoreLink{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 14px;padding:9px 0 4px;width:100%;text-align:left;color:#48675d;font-size:14px;font-variant-numeric:tabular-nums;font-weight:500}
+#sheet .scoreLink strong{color:#176959}
+#sheet .scoreLink b{display:flex;align-items:center;gap:5px;color:#15544b}
+#sheet .scoreLink b span{font-size:20px;line-height:.9}
+#sheet .scoreLink:hover b{text-decoration:underline}
+#sheet .scoreLink .line{grid-column:1/-1;height:6px}
+#sheet .directory h3{display:flex;align-items:center;gap:9px;margin:17px 0 9px}
+#sheet .directory h3>span{display:grid;place-items:center;width:22px;height:22px;background:#24574e;color:#fff;border-radius:50%;font-size:12px;font-variant-numeric:tabular-nums}
+#sheet .directory .entry{padding:9px 13px;border-radius:13px}
+#sheet .directory .entry .avatar{width:45px;height:45px}
+#sheet .directory .entry>span:nth-child(2){min-width:0}
+#sheet .entry em{font-variant-numeric:tabular-nums;white-space:nowrap}
+#sheet .entry strong{font-size:21px;color:#52706a}
+#sheet .boardrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#sheet .boardrow button{border-radius:12px;background:#e4efe9;color:#184b43;justify-content:flex-start;text-align:left;font-size:14px;gap:9px;padding:11px 9px}
+#sheet .boardrow button:hover{background:#d6e8df}
+#sheet .boardrow svg{flex:none;width:24px;height:24px;color:#2d6d5f}
+#sheet .boardrow small{font-size:12px;margin-top:1px}
+#sheet .boardrow button[data-a=film]{background:#143e3b;color:white}
+#sheet .boardrow button[data-a=film]:hover{background:#1d5651}
+#sheet .boardrow [data-a=film] svg{color:var(--lime)}
+#sheet .boardrow [data-a=film] small{color:#e2eeea}
+#sheet .directory .guide{font-size:13px;margin:10px 0 0;color:#526960}
+#sheet .directory .row{margin-top:14px}
 #sheet .qintro{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #sheet .ask,#sheet .case{padding:13px 15px;background:#e7efe9;border-radius:13px;font-size:14px;margin:18px 0 0}
 #sheet .ask[open],#sheet .case[open]{padding:14px 17px;background:#e7efe9}
 #sheet details p{margin:10px 0 2px}
 #sheet details summary{cursor:pointer;font-weight:600}
 #sheet details.case{background:transparent;padding:2px 1px;color:#42665b;margin:0;font-size:13px}
-#sheet .rule{font-size:13px;color:#506862;margin:14px 0 8px}
+#sheet .qtrack{display:flex;gap:4px;margin-top:13px}
+#sheet .qtrack i{height:4px;flex:1;background:#dce7e1;border-radius:2px}
+#sheet .qtrack .answered{background:var(--accent)}
+#sheet .qtrack .current{outline:1.5px solid var(--accent);outline-offset:1px;background:none}
+#sheet .rule{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;font-weight:650;color:#234740;margin:14px 0 8px}
+#sheet .rule small{margin-top:2px}
+#tally{flex:none;font-variant-numeric:tabular-nums;text-align:center;padding:5px 10px;border-radius:8px;background:#e3ede6;color:var(--accent)}
+#options.mehr button i{border-radius:6px}
+#foot{scroll-margin-block:8px 16px}
+#sheet .split{display:flex;align-items:center;gap:10px;color:#37625b;font-size:14px}
+#sheet .split:after{content:'';flex:1;border-top:1px solid var(--line)}
 #options{display:grid;gap:7px}
 #options button{display:flex;justify-content:flex-start;gap:13px;padding:13px 15px;text-align:left;border-radius:13px;border:1.5px solid #d3ded7;background:white;font-weight:480;font-size:15px;min-height:51px}
 #options button i{width:22px;height:22px;display:grid;place-content:center;border-radius:50%;flex:0 0 auto;background:#f5f8f3;border:1px solid #c5d3cc;font-weight:bold;font-style:normal;font-size:13px}
@@ -115,7 +149,9 @@ body.learning #bar{z-index:1}
 #movie{touch-action:auto}
 #sheet .breakdown>div{display:grid;grid-template-columns:auto auto;gap:6px;justify-content:space-between;font-size:14px;margin:13px 0}
 .breakdown .line{grid-column:1/-1}
-.breakdown>div:nth-child(4){border-top:1px solid var(--line);padding-top:15px}
+#sheet .breakdown>div>span{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+#sheet .breakdown>div{align-items:center}
+#sheet .breakdown b{font-weight:550}
 @media(max-width:900px){
  #hud{top:89px}#mission{width:min(320px,44vw);left:20px;padding:23px}
  #way{top:84px;left:15px}
@@ -139,7 +175,11 @@ body.learning #bar{z-index:1}
  #sheet .avatar{width:43px;height:43px}
  #sheet .row button{font-size:14px!important;padding:12px!important}
  #desk .strip{font-size:12px;padding:7px 10px}
- #sheet .boardrow button{padding:10px}
+ #sheet .directory .entry{padding:9px}
+ #sheet .boardrow button{padding:9px 4px;gap:3px;flex-direction:column;text-align:center;justify-content:center}
+ #sheet .boardrow svg{width:20px;height:20px}
+ #sheet .directory .entry .avatar{width:40px;height:40px}
+ #sheet .directory h3{font-size:16px;margin-top:14px}
  #sheet .feedback{padding:13px}
  #options button{padding:12px 10px;font-size:14px}
  #sheet .row .muted{max-width:100%}
@@ -176,13 +216,20 @@ body.learning #bar{z-index:1}
 /* Unterrichtstag 1 – Zwei Lernwände */
 #sheet .wb{color:#143936}
 .wb figure{margin:0}
-.wbPhoto{position:relative;border-radius:17px;overflow:hidden;background:#e7ede0}
-.wbPhoto img{width:100%;height:auto;aspect-ratio:3.15;object-fit:cover;object-position:50% 28%;display:block}
+.wbCase{display:grid;grid-template-columns:minmax(0,42%) 1fr;align-items:center;gap:18px;margin:16px 0 12px}
+#desk .wbCase p{margin:0}
+.wbPhoto{height:100%;position:relative;border-radius:17px;overflow:hidden;background:#e7ede0}
+.wbPhoto img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 28%;display:block}
 .wbPhoto figcaption{position:absolute;bottom:11px;left:13px;background:#143634eb;color:white;font-size:13px;padding:6px 12px;border-radius:40px;font-weight:600}
 #desk .wb h3{line-height:1.3}
 #desk .wb>h3{font-size:20px;margin:21px 0 10px}
 #desk .wb p{font-size:15px;line-height:1.48}
-#desk .wb .wbTask{margin:14px 0;color:#274943}
+#desk .wb .wbTask{margin:14px 0;color:#274943;font-weight:530}
+#desk .wb .nextTopic{margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 14px;font-size:14px;color:#12534a;background:#e6eee9;border-radius:11px}
+#desk .wb .nextTopic span{font-size:18px}
+#desk .wb .nextTopic:hover{background:#dceada}
+#desk .wb .wbTabs.topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#desk .wb .wbTabs.topics button{min-width:0;overflow-wrap:anywhere;padding-inline:5px}
 .wbTabs{background:#e6eee9;padding:4px;display:flex;flex-wrap:wrap;gap:4px;border-radius:13px;margin:10px 0 14px}
 #desk .wbTabs button{color:#33534d;flex:auto;border-radius:10px;font-size:14px;min-height:38px;padding:6px 10px}
 #desk .wbTabs button:hover{background:#ffffffa8}
@@ -217,7 +264,8 @@ body.learning #bar{z-index:1}
 #desk .wb .flip small{font-size:12px;color:#305f58}
 #desk .wb .scenelink{font-size:13px;min-height:36px;color:#105f55;background:#e5f1e9;border-radius:10px;padding:5px 11px;margin-top:9px}
 @media(max-width:700px){
- .wbPhoto img{aspect-ratio:2.1}
+ .wbCase{grid-template-columns:1fr;gap:12px}
+ .wbPhoto{height:auto;aspect-ratio:2.4}
  #desk .wbTabs button{font-size:13px;padding:6px}
  .wbTriptych{display:flex;flex-direction:column}
  .wbTriptych:not(.wbPhases) article{display:grid;grid-template-columns:35% auto;align-items:center}
@@ -246,5 +294,59 @@ body.learning #bar{z-index:1}
 #sheet .studyLink{width:100%;margin-top:10px;border-radius:12px;min-height:43px;background:#e4f0e9;color:#154940;padding:8px 14px;font-size:14px;justify-content:space-between;text-align:left}
 #sheet .studyLink:hover{background:#d4e9dd}
 #sheet .studyLink span{font-size:18px}
-#desk .wb .wbTabs,#desk .wb .wbMore,#desk .wb .wbCompare,#desk .wb .wbCaption{scroll-margin-top:60px}
 #movie{width:100%;min-width:0}
+
+/* Kleine Displays und Tastaturbedienung */
+#desk:not(.cinema){scroll-padding-top:60px}
+#desk :is(button,summary){scroll-margin-top:6px}
+#sheet h2,#sheet h3,#sheet button,#sheet p,#sheet summary{overflow-wrap:anywhere;hyphens:auto}
+#sheet .courseHead h2,#sheet .directory button,#sheet .directory h3{hyphens:none}
+#sheet .row .muted{min-width:95px}
+#sheet .row button.mainbtn{margin-left:auto}
+#sheet .row button.mainbtn:only-child{width:100%}
+#sheet .qintro .eyebrow{font-size:11px;letter-spacing:.85px;background:#e9efea;padding:6px 9px;border-radius:8px}
+#sheet .qintro .avatar{width:42px;height:42px}
+#desk .wb .flip strong{overflow-wrap:anywhere}
+@media(max-width:515px){
+ #sheet .boardrow{gap:5px}
+ #sheet .boardrow button{font-size:13px}
+ #sheet .boardrow small{font-size:11.5px}
+ #sheet .courseHead .eyebrow{display:none}
+ #sheet .scoreLink{font-size:12px;gap:6px}
+ #sheet .directory .guide{font-size:12.5px}
+ #sheet .directory .row{gap:6px}
+ #sheet .directory .row button{padding-inline:9px!important;flex:1 1 43%;align-self:stretch}
+ #sheet .entry strong{display:none}
+ #sheet .entry em{font-size:12px}
+ #sheet .qintro{gap:5px}
+ #sheet .qintro .by{gap:9px}
+ #sheet .qintro .eyebrow{font-size:10px}
+ #sheet button.watch{padding:11px 13px;border-radius:13px;gap:12px}
+ #sheet .watch span{flex:none;width:34px;height:34px}
+ #sheet .watch small{font-size:12px}
+ #desk .wb .wbTabs.topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #desk .wb .wbTabs.lenses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #desk .lenses button{grid-column:span 2;min-height:40px;padding-inline:2px}
+ #desk .lenses button:nth-child(n+4){grid-column:span 3}
+ #desk .wbPhases .flip{display:grid;grid-template-columns:36% minmax(0,1fr);align-content:center;align-items:center;padding:0;min-height:72px}
+ #desk .wbPhases .flip canvas{grid-row:span 2;height:100%;object-fit:contain}
+ #desk .wbPhases .flip strong{padding:7px 5px 0;font-size:13px}
+ #desk .wbPhases .flip small{padding:0 4px 8px}
+ #desk .wbPhases .scenelink{min-height:41px}
+ #sheet .feedback p{font-size:14px}
+ #sheet button.reset{margin-bottom:0}
+}
+@media(max-width:385px){
+ #sheet{padding:14px}
+ #sheet .boardrow button{font-size:12px;line-height:1.4;padding-inline:2px}
+ #sheet .boardrow small{font-size:11px}
+ #sheet .courseHead h2{font-size:23px}
+ #sheet .scoreLink{grid-template-columns:auto 1fr auto;font-size:11.5px;gap:4px 7px}
+ #sheet .scoreLink b{gap:3px}
+ #sheet .directory .entry .avatar{width:35px;height:35px}
+ #sheet .directory .row button{font-size:13px!important}
+ #sheet .row .muted{font-size:12px}
+ #sheet .by small{font-size:12px}
+ #sheet .wbTriptych:not(.wbPhases) article{grid-template-columns:30% auto}
+ #desk .strip{gap:4px;padding-inline:6px}
+}

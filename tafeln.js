@@ -1,5 +1,5 @@
 import {fall,tafeln} from './wissen.js';
-import {phaseImage,filmSeconds} from './film.js?v=atelier3';
+import {phaseImage,filmSeconds} from './film.js?v=atelier4';
 
 const lenses=[
  ['Bedeutung','Eine Wunde kann selbstverständliche Dinge verändern. Wer beim Waschen oder Aufstehen Hilfe braucht, erlebt den eigenen Alltag anders.','Herr Germanier bedauert, dass er so viel Zeit im Bett verbringt. Was ihm besonders fehlt, ist noch offen.','Was würden Sie gerne wieder selbst machen?'],
@@ -9,11 +9,11 @@ const lenses=[
  ['Umgebung','Platz, Beleuchtung und Hindernisse beeinflussen, wie sicher jemand vom Bett zum Sessel gelangt.','Daniela begleitet ihn ins Wohnzimmer. Sie kann mit ihm prüfen, ob der Weg frei ist und ob er den Sessel gut erreicht.','An welcher Stelle auf dem Weg fühlen Sie sich noch unsicher?']
 ];
 export function casePanel(){
- return `<div class="wb"><figure class="wbPhoto"><img src="./gespraech.png" alt="Fiktive Szene mit Herrn Germanier im Gespräch mit der FaGe Daniela Stüssi"><figcaption>Herr Germanier · 79 Jahre</figcaption></figure>
- <p>${fall}</p>
+ return `<div class="wb"><div class="wbCase"><figure class="wbPhoto"><img src="./gespraech.png" alt="Fiktive Szene mit Herrn Germanier im Gespräch mit der FaGe Daniela Stüssi"><figcaption>Herr Germanier · 79 Jahre</figcaption></figure>
+ <p>${fall}</p></div>
  <details class="wbMore"><summary>Wie geht es nach der Körperpflege weiter?</summary><p>Daniela bittet Herrn Germanier, sich auf die Seite zu drehen. Sie beurteilt die Wunde, wechselt den Verband gemäss Vorgabe und dokumentiert ihre Beobachtungen. Dann hilft sie ihm beim Aufstehen und begleitet ihn ins Wohnzimmer. Dort reicht sie ihm ein Getränk und die Fernbedienung.</p></details>
  <h3>Eine Situation, fünf Blickwinkel</h3>
- <div class="wbTabs" role="group" aria-label="Blickwinkel wählen">${lenses.map(([name],i)=>`<button data-a="lens" data-i="${i}" aria-pressed="${i===0}">${name}</button>`).join('')}</div>
+ <div class="wbTabs lenses" role="group" aria-label="Blickwinkel wählen">${lenses.map(([name],i)=>`<button data-a="lens" data-i="${i}" aria-pressed="${i===0}">${name}</button>`).join('')}</div>
  <div id="lensDetail" aria-live="polite">${lensPanel(0)}</div>
  <p class="note">Was hast du beobachtet? Was vermutest du? Was möchtest du noch erfragen?</p></div>`;
 }
@@ -48,9 +48,13 @@ function types(){
  return `<p class="wbTask">Vergleiche die Verletzungen im Querschnitt. Wo kann eine kleine Öffnung täuschen?</p>
  <div class="wbTriptych">${kinds.map(([name,what,how],i)=>`<article>${injury(i)}<div><h3>${name}</h3><b>${what}</b><p>${how}</p></div></article>`).join('')}</div>
  <p class="wbCaption">Schematische Beispiele · Die Tiefe kann variieren.</p>
- <h3>Akut oder chronisch?</h3>
+ <button class="nextTopic" data-a="topic" data-i="3">Weiter zum Verlauf <span aria-hidden="true">→</span></button>`;
+}
+function course(){
+ return `<h3>Akut oder chronisch?</h3>
  <div class="wbCompare"><div><b>Akut</b><p>Eine frische Schnittverletzung oder eine neue OP-Wunde heilt bei ungestörtem Verlauf in den üblichen Schritten ab.</p></div><div><b>Chronisch</b><p>Nach der Definition der ICW gilt eine nach acht Wochen noch offene Wunde als chronisch. Manche Wunden zählen wegen ihrer Ursache von Beginn an dazu.</p></div></div>
- <details class="wbMore"><summary>Was bedeutet das für Herrn Germanier?</summary><p>Sein Dekubitus gilt nach der Initiative Chronische Wunden (ICW) von Beginn an als chronisch. Um die Ursache anzugehen, braucht er eine individuell geplante Druckentlastung.</p></details>`;
+ <details class="wbMore"><summary>Was bedeutet das für Herrn Germanier?</summary><p>Sein Dekubitus gilt nach der Initiative Chronische Wunden (ICW) von Beginn an als chronisch. Um die Ursache anzugehen, braucht er eine individuell geplante Druckentlastung.</p></details>
+ <button class="nextTopic" data-a="topic" data-i="1">Weiter zum Verschluss <span aria-hidden="true">→</span></button>`;
 }
 function closureStage(primary,stage){
  const g=primary?[3,2,0][stage]:[52,34,0][stage];
@@ -73,7 +77,8 @@ function closure(){
  ['Sekundäre Heilung','Der Defekt heilt offen. Bei tieferem Gewebeverlust füllt Granulationsgewebe die Lücke. Die Ränder nähern sich an und Epithel bedeckt die Fläche.','Eine offen heilende Unfallwunde mit Gewebeverlust oder eine offen heilende Wunde nach Eröffnung und Entleerung eines Abszesses.',['Offener Defekt','Gewebeaufbau','Verschluss']]
  ];
  return `<p class="wbTask">Schau zuerst auf die Wundränder. Wie viel Gewebe muss der Körper ersetzen?</p>${data.map(([name,explain,examples,stages],i)=>`<article class="wbSeq"><h3>${name}</h3><div>${stages.map((label,j)=>`<figure>${closureStage(i===0,j)}<figcaption>${label}</figcaption></figure>`).join('')}</div><p>${explain}</p><details><summary>Zwei Beispiele</summary><p>${examples}</p></details></article>`).join('')}
- <p class="note">Akut oder chronisch beschreibt den Verlauf. Primär oder sekundär beschreibt, wie sich die Wunde schliesst. Eine frische Wunde kann also akut sein und sekundär heilen.</p>`;
+ <p class="note">Akut oder chronisch beschreibt den Verlauf. Primär oder sekundär beschreibt, wie sich die Wunde schliesst. Eine frische Wunde kann also akut sein und sekundär heilen.</p>
+ <button class="nextTopic" data-a="topic" data-i="2">Weiter zu den Phasen <span aria-hidden="true">→</span></button>`;
 }
 const phases=[
  ['Exsudation','Reinigung','Flüssigkeit tritt aus kleinen Gefässen aus. Abwehrzellen nehmen Keime und Zellreste auf.','Helle Abwehrzellen im Wundbereich'],
@@ -87,10 +92,12 @@ function healing(){
  <p class="note">Die Phasen überlappen sich. Die Blutstillung beginnt unmittelbar nach der Verletzung. Nach dem Verschluss reift das Narbengewebe weiter.</p><details class="wbMore"><summary>Was unterstützt die Heilung?</summary><p>Gute Durchblutung, ausreichend Energie und Eiweiss sowie die Behandlung der Ursache sind wichtig. Bei Herrn Germanier gehört die geplante Druckentlastung dazu. Neue Schmerzen, Rötung oder Wärme gibst du zeitnah an die zuständige Pflegefachperson weiter.</p></details>
  <p class="wbCaption">${tafeln[1].foot}</p>`;
 }
+// Preserve existing links to closure (1) and the film chapters (2).
+const topics=[[0,'Wundarten',types],[3,'Verlauf',course],[1,'Verschluss',closure],[2,'Phasen',healing]];
 export function knowledgePanel(tab){
  return `<div class="wb">
- <button class="watch" data-a="play"><span>▶</span><div>Lernfilm ansehen<small>${filmSeconds} Sekunden · Mit Ton und Untertiteln</small></div><b>↗</b></button>
- <div class="wbTabs topics" role="group" aria-label="Inhalt des Whiteboards">${['Wundarten','Verschluss','Phasen'].map((name,i)=>`<button data-a="topic" data-i="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>${[types,closure,healing][tab]()}</div>`;
+ <button class="watch" data-a="play"><span>▶</span><div>Lernfilm ansehen<small>${filmSeconds} Sekunden · Ton und Untertitel</small></div><b>↗</b></button>
+ <div class="wbTabs topics" role="group" aria-label="Inhalt des Whiteboards">${topics.map(([i,name])=>`<button data-a="topic" data-i="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>${topics.find(([i])=>i===tab)[2]()}</div>`;
 }
 export function drawPhases(){
  for(const canvas of document.querySelectorAll('#sheet [data-phase]'))phaseImage(canvas,+canvas.dataset.phase);

@@ -1,11 +1,11 @@
 import {team,tafeln,fall} from './wissen.js';
 import {keys,question,correct,record,stats} from './werten.js';
-import {mountFilm} from './film.js?v=atelier3';
-import {casePanel,selectLens,knowledgePanel,drawPhases,reveal} from './tafeln.js?v=atelier3';
+import {mountFilm,filmSeconds} from './film.js?v=atelier4';
+import {casePanel,selectLens,knowledgePanel,drawPhases,reveal} from './tafeln.js?v=atelier4';
 
 const $=id=>document.getElementById(id);
 const body=document.body,desk=$('desk'),key='D7-Atelier5-v1';
-let log={},pauseFilm,walk=false,saved=true;
+let log={},pauseFilm,walk=false,saved=true,lastSpeaker=-1;
 const ids=i=>keys.filter(k=>k[0]===String(i));
 const inRoom=()=>body.dataset.room==='3'&&body.dataset.plan!=='true';
 const title=(s)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -17,7 +17,8 @@ const progress=(x,y)=>`<div class="line"><i style="width:${(100*x/y)||0}%"></i><
 const all=()=>stats(log);
 try{
  const old=JSON.parse(localStorage.getItem(key)||'{}');
- for(let k of keys)if(old[k]){
+ // Preserve the order of the learner's responses when restoring the latest conversation.
+ for(const k of Object.keys(old))if(keys.includes(k)&&old[k]){
   record(log,k,old[k].first);
   if(log[k]&&old[k].fixed===true)log[k].fixed=true;
  }
@@ -76,15 +77,40 @@ function openStation(i){
  if(i<3)conversation(i);else board(i-3);
 }
 function stationButton(i){
- const p=team[i],s=stats(log,ids(i));
- return `<button class="entry" data-a="open" data-index="${i}">${portrait(i)}<span><b>${p.name}</b><small>${p.thema}</small>${progress(s.count,s.total)}</span><em>${s.count}/10</em><strong>›</strong></button>`;
+ const p=team[i],s=stats(log,ids(i)),done=s.count===s.total;
+ return `<button class="entry" data-a="open" data-index="${i}">${portrait(i)}
+ <span><b>${p.name}</b><small>${p.thema}</small>${progress(s.count,s.total)}</span>
+ <em>${done?'✓ ':''}${s.count}/${s.total}</em><strong aria-hidden="true">›</strong></button>`;
 }
 function stations(){
- page('Lernstationen',`${tag('TAG 1 · D7')}<h2 id="topic">Wo steigst du ein?</h2><p>Wähle ein Gespräch oder eines der beiden Whiteboards. Du kannst jederzeit wechseln. Für die Wertung zählt dein erster Versuch.</p>
- <div class="boardrow"><button data-a="b0"><i>01</i> Fall &amp; Umfeld</button><button data-a="b1"><i>02</i> Wundwissen <small>▶ Film</small></button></div>
- ${team.map((_,i)=>stationButton(i)).join('')}
- <div class="row">${quiet('Zurück in den Raum','close')}${mainBtn('Mein Ergebnis','summary')}</div>`,
- {open:b=>conversation(+b.dataset.index),b0:()=>board(0),b1:()=>board(1)});
+ const s=all();
+ const recent=Object.keys(log).reverse().map(k=>+k[0]);
+ const i=[lastSpeaker,...recent,...team.map((_,n)=>n)].find(n=>n>=0&&ids(n).some(k=>!log[k]));
+ const next=i==null?null:ids(i).find(k=>!log[k]);
+ const started=next&&(i===lastSpeaker||recent.includes(i));
+ const label=!next?s.open.length?'Fehlertraining · '+s.open.length:'Antworten ansehen'
+   :started?'Weiter mit '+team[i].name:s.count?'Zu '+team[i].name:'Mit dem Fall starten';
+ function proceed(){
+   if(!next)return s.open.length?ask(s.open[0],true):review(keys,0);
+   if(started)return ask(next);
+   if(s.count)return conversation(i);
+   board(0);
+ }
+ const symbol=path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+ page('Lernstationen',`<div class="directory">
+ <div class="courseHead"><h2 id="topic">Der Fall Germanier</h2>${tag('D7 · Tag 1')}</div>
+ <button class="scoreLink" data-a="summary"><span>${s.count} von ${s.total} beantwortet</span><strong>${s.right} richtig</strong><b>Mein Ergebnis <span aria-hidden="true">›</span></b>${progress(s.count,s.total)}</button>
+ <h3><span>1</span>Fall und Fachwissen</h3>
+ <div class="boardrow">
+ <button data-a="b0" aria-label="01 Fall &amp; Umfeld">${symbol('M2.5 20v-1a6 6 0 0 1 12 0v1M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 5h6M16 9h6M18 13h4')}<span>Fall &amp; Umfeld<small>Whiteboard 1</small></span></button>
+ <button data-a="b1" aria-label="02 Wundwissen">${symbol('M3 4h18v13H3zM8 21l2-4m6 4-2-4M7 9h10M7 12.5h6')}<span>Wundwissen<small>Whiteboard 2</small></span></button>
+ <button data-a="film">${symbol('M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M10 8l6 4-6 4z')}<span>Lernfilm<small>${filmSeconds} Sekunden</small></span></button>
+ </div>
+ <h3><span>2</span>Gespräche und Fragen</h3>
+ ${team.map((_,j)=>stationButton(j)).join('')}
+ <p class="guide">Du kannst jederzeit wechseln. Für die Wertung zählt der erste Versuch.</p>
+ <div class="row">${quiet('Zurück in den Raum','close')}${mainBtn(label,'proceed')}</div></div>`,
+ {open:b=>conversation(+b.dataset.index),b0:()=>board(0),b1:()=>board(1),film:()=>board(1,true,2),proceed});
 }
 // Nachschlagen bewahrt die ursprüngliche Auswahl samt Feedback und Scrollposition.
 const lookup=[
@@ -95,7 +121,7 @@ const lookup=[
 const targets={
  alltag:['Alltag',0],fall:['Fall Germanier',0],druck:['Körper und Druck',1],seele:['Seele und Intimsphäre',2],
  teilhabe:['Soziale Teilhabe',3],umgebung:['Wohnumgebung',4],
- arten:['Wundarten',-1,0],verlauf:['Akut oder chronisch?',-1,0],schluss:['Wundverschluss',-1,1],
+ arten:['Wundarten',-1,0],verlauf:['Akut oder chronisch?',-1,3],schluss:['Wundverschluss',-1,1],
  phasen:['Heilungsphasen',-1,2],vergleich:['Film und Fall vergleichen',-1,2],heilung:['Einflüsse auf die Heilung',-1,2],
  reinigung:['Abwehrzellen',-1,2,2],aufbau:['Granulation',-1,2,3],gefaesse:['Neue Gefässe',-1,2,4],
  gerinnung:['Blutstillung',-1,2,0],narbe:['Narbenreifung',-1,2,8],fluessigkeit:['Wundflüssigkeit',-1,2,1]
@@ -129,17 +155,21 @@ function resource(k){
  if(code==='heilung'||code==='verlauf')desk.querySelector('.wbMore').open=true;
  const focus=code==='heilung'?'.wbMore':code==='vergleich'?'.wbCaption':code==='verlauf'?'.wbCompare':
   lens>=0&&code!=='fall'?'.wbTabs':null;
- if(focus)desk.querySelector(focus)?.scrollIntoView({block:'center'});
+ if(focus)desk.querySelector(focus)?.scrollIntoView({block:lens>=0?'start':'center'});
 }
 function board(i,film=false,tab=0,start=0,cue=start*3,previous=null){
  // Keep the learner's open cards, focus and scroll position when coming back from a chapter.
  const watch=(button,index=0)=>board(1,true,tab,index,index*3,resume?null:rememberPage(button));
  const t=tafeln[i],sub=i?(tab===2||film?'Auftrag 1.3 · Phasen der Wundheilung':'Auftrag 1.2 · Wundarten'):t.sub;
- page('Whiteboard '+(i+1),`${tag(sub)}<h2 id="topic">${film?'So schliesst sich die Wunde':t.title}</h2>
+ page(film?'Lernfilm':'Whiteboard '+(i+1),`${tag(sub)}<h2 id="topic">${film?'So schliesst sich die Wunde':t.title}</h2>
  ${film?`<div id="movie"></div><p class="note">${t.foot}</p>`:`${i?knowledgePanel(tab):casePanel()}<p class="ref">Zum Nachlesen gemäss Auftrag · Band 7, ${i?'Abschnitte 2.4 und 2.5':'S. 122–123'}</p>`}
- <div class="row">${resume?mainBtn('Zurück zur Antwort','resume'):quiet(film?'Zum Whiteboard':'Alle Stationen',film?'back':'list')}${resume?'':mainBtn(film?'Zur Fallbesprechung':i?'Mit Noah sprechen':'Mit Lara sprechen','talk')}</div>`,
- {resume,close:resume||(()=>desk.close()),list:resume||stations,talk:()=>conversation(film?2:i),play:b=>watch(b),back:previous||(()=>board(i,false,tab)),lens:selectLens,reveal,
-  scene:b=>watch(b,+b.dataset.i),topic:b=>board(1,false,+b.dataset.i)},'#116157',true);
+ <div class="row">${resume?mainBtn('Zurück zur Antwort','resume'):quiet(film?'Zum Whiteboard':'Alle Stationen',film?'back':'list')}${resume?'':mainBtn(film||tab===2?'Zur Fallbesprechung':i?'Mit Noah sprechen':'Mit Lara sprechen','talk')}</div>`,
+ {resume,close:resume||(()=>desk.close()),list:resume||stations,talk:()=>conversation(film||tab===2?2:i),play:b=>watch(b),back:previous||(()=>board(i,false,tab)),lens:selectLens,reveal,
+  scene:b=>watch(b,+b.dataset.i),topic:b=>{
+   board(1,false,+b.dataset.i);
+   desk.querySelector('.topics [aria-pressed="true"]')?.focus({preventScroll:true});
+   if(innerHeight<560)desk.querySelector('.topics')?.scrollIntoView({block:'start'});
+  }},'#116157',true);
  if(resume){
    const back=desk.querySelector('[data-a="list"]');
    back.innerHTML='← Zur Antwort';back.setAttribute('aria-label','Zurück zur Antwort');
@@ -155,8 +185,8 @@ function conversation(i){
  <h2 id="topic">${p.name}</h2><h3>${p.thema}</h3><p>«${p.intro}»</p></div></div>
  <details class="ask"><summary>${p.nachfrage}</summary><p>«${p.antwort}»</p></details>
  <div class="muted">${s.count} / 10 beantwortet · ${s.right} richtig im ersten Versuch</div>${progress(s.count,10)}
- <div class="row">${quiet('Whiteboard','info')}${mainBtn(next?s.count?'Weitermachen':'Gespräch beginnen':'Antworten ansehen',next?'go':'see')}</div>`,
- {go:()=>ask(next),info:()=>board(i===0?0:1),see:()=>review(list,0)},p.farbe);
+ <div class="row">${quiet(i===0?'Fall & Umfeld':i===1?'Wundwissen':'Phasen','info')}${mainBtn(next?s.count?'Weitermachen':'Gespräch beginnen':'Antworten ansehen',next?'go':'see')}</div>`,
+ {go:()=>ask(next),info:()=>board(i===0?0:1,false,i===2?2:0),see:()=>review(list,0)},p.farbe);
 }
 function shuffle(q){
  let arr=q.optionen.map((v,i)=>i);
@@ -171,7 +201,9 @@ function ask(k,training=false){
  if(!k){summary();return}
  if(!training&&log[k])return conversation(+k[0]);
  const i=Number(k[0]),j=Number(k[2]),q=question(k),p=team[i],chosen=[],order=shuffle(q),single=q.art==='wahl',seq=q.art==='folge';
- const rule=single?'Wähle eine Antwort.':seq?'Reihenfolge wählen · Zum Ändern erneut antippen.':'Wähle genau '+q.loesung.length+' Antworten.';
+ if(!training)lastSpeaker=i;
+ const rule=single?'Wähle eine Antwort.':seq?'Tippe die Begriffe in der richtigen Reihenfolge an.':'Wähle genau '+q.loesung.length+' Antworten.';
+ const track=training?'':`<div class="qtrack" aria-hidden="true">${ids(i).map((id,n)=>`<i class="${j===n?'current':log[id]?'answered':''}"></i>`).join('')}</div>`;
  let answered=false;
  function select(b){
   if(answered)return;
@@ -187,6 +219,7 @@ function ask(k,training=false){
    btn.disabled=!single&&idx===-1&&chosen.length===q.loesung.length;
   }
   $('submit').disabled=chosen.length!==q.loesung.length;
+  if(!single)$('tally').textContent=chosen.length+' / '+q.loesung.length;
  }
  function check(){
   if(answered||chosen.length!==q.loesung.length)return;
@@ -202,7 +235,8 @@ function ask(k,training=false){
   $('foot').innerHTML=`<div id="explain" role="status" tabindex="-1" class="feedback ${ok?'':'miss'}"><b>${ok?'Richtig!':'Noch nicht ganz.'}</b>${ok?'':`<p><strong>Richtig ist</strong><br>${solution(q)}</p>`}<p>${q.grund}</p></div>
    ${ok?'':hint(k)}
    <div class="row"><div class="muted">${s.right} von ${s.count} im ersten Versuch richtig${training?' · Übung':''}</div>${mainBtn(training?(ok?'Weiter':'Erneut üben'):j%5===4?'Bilanz':'Nächste Frage','next')}</div>`;
-  $('explain').focus({preventScroll:true});$('foot').scrollIntoView({block:'nearest'});
+  $('explain').focus({preventScroll:true});
+  $('foot').scrollIntoView({block:'nearest'});
  }
  function next(){
   if(!answered)return;
@@ -212,9 +246,9 @@ function ask(k,training=false){
   ask(nextQ);
  }
  page(training?'Fehlertraining':`Frage ${j+1} / 10`,
- `<div class="qintro">${who(i)}${tag(q.tag)}</div><h2 class="question" id="topic">${title(q.frage)}</h2>
+ `<div class="qintro">${who(i)}${tag(q.tag)}</div>${track}<h2 class="question" id="topic">${title(q.frage)}</h2>
  <details class="case"><summary>Fall Germanier nachlesen</summary><p>${fall}</p></details>
- <p class="rule">${rule}</p><div id="options">${order.map(a=>`<button data-a="pick" data-val="${a}" aria-pressed="false"><i></i><span>${q.optionen[a]}</span></button>`).join('')}</div>
+ <div class="rule"><span>${rule}${single?'':' <small>Erneut antippen, um die Auswahl zu ändern.</small>'}</span>${single?'':`<strong id="tally" aria-live="polite">0 / ${q.loesung.length}</strong>`}</div><div id="options" class="${q.art}">${order.map(a=>`<button data-a="pick" data-val="${a}" aria-pressed="false"><i></i><span>${q.optionen[a]}</span></button>`).join('')}</div>
  <div id="foot"><div class="row">${quiet('Pause','list')}<button id="submit" data-a="check" class="mainbtn" disabled>Antwort prüfen <b>→</b></button></div></div>`,
  {pick:select,check,next,resource:()=>resource(k)},p.farbe);
 }
@@ -235,10 +269,16 @@ function review(list,at){
 }
 function summary(){
  const s=all(),done=keys.filter(k=>log[k]);
- let rows=[...team.map((p,i)=>[p.thema,ids(i)]),...['Wissen','Vernetzen'].map(t=>[t,keys.filter(k=>question(k).tag===t)])];
+ function breakdown(rows){
+  return `<div class="breakdown">${rows.map(([t,items])=>{
+   const x=stats(log,items);
+   return `<div><b>${t}</b><span>${x.count?x.right+' / '+x.count+' richtig':'Noch offen'}</span>${progress(x.right,x.count)}</div>`;
+  }).join('')}</div>`;
+ }
  page('Mein Ergebnis',`${tag('ERSTER VERSUCH')}<h2 id="topic">${s.count?s.right+' von '+s.count+' richtig':'Noch keine Antwort'}</h2>
  <p>${s.count} von ${s.total} beantwortet · ${s.total-s.count} ausstehend</p>
- <div class="breakdown">${rows.map(([t,items])=>{const x=stats(log,items);return `<div><b>${t}</b><span>${x.count?x.right+' / '+x.count+' richtig':'Noch unbeantwortet'}</span>${progress(x.right,x.count)}</div>`}).join('')}</div>
+ <h3 class="split">Nach Gespräch</h3>${breakdown(team.map((p,i)=>[p.thema,ids(i)]))}
+ <h3 class="split">Nach Fragetyp</h3>${breakdown(['Wissen','Vernetzen'].map(t=>[t,keys.filter(k=>question(k).tag===t)]))}
  <p class="note">${s.wrong.length?`${s.wrong.length-s.open.length} von ${s.wrong.length} Fehlern nachgeübt. Der erste Versuch bleibt sichtbar.`:'Jede vollständig richtige Antwort zählt einmal.'} ${saved?'Dein Stand bleibt in diesem Browser gespeichert.':'Speichern ist hier deaktiviert. Dein Stand bleibt bis zum Schliessen oder Neuladen erhalten.'}</p>
  <div class="row">${s.count?quiet('Antworten ansehen','review'):''}${s.open.length?mainBtn('Fehlertraining · '+s.open.length,'train'):mainBtn(s.count===s.total?'Zurück ins Atelier':'Weiterlernen',s.count===s.total?'close':'list')}</div>
  ${s.count?'<button class="reset" data-a="reset">Neuen Durchgang starten</button>':''}`,
@@ -246,6 +286,6 @@ function summary(){
 }
 function resetPrompt(){
  page('Neuer Durchgang',`<h2 id="topic">Spielstand zurücksetzen?</h2><p>Alle bisherigen Antworten und Übungsergebnisse in diesem Browser werden gelöscht.</p>
- <div class="row">${quiet('Abbrechen','summary')}${mainBtn('Ja, neu starten','clear')}</div>`,{clear:()=>{log={};save();stations()}});
+ <div class="row">${quiet('Abbrechen','summary')}${mainBtn('Ja, neu starten','clear')}</div>`,{clear:()=>{log={};lastSpeaker=-1;save();stations()}});
 }
 refresh();

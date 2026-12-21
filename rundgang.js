@@ -1,4 +1,4 @@
-import {install,solids} from './raum.js?v=atelier3';
+import {install,solids} from './raum.js?v=atelier4';
 let studio;
 import * as T from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
@@ -47,7 +47,7 @@ function go(i){
  reset();panelsOff();label(i);
  [,x,z,yaw,pitch]=stops[current];
  // In portrait the recording includes both door jambs and more of the floor.
- if(current===3){yaw=-2.92;pitch=-.106;}
+ if(current===3){z=10.30;yaw=cam.aspect<1?-2.973:-2.849;pitch=-.124;}
  if(current===0&&cam.aspect<1){x=-21.12;z=17.52;pitch=-.129;}
  if(map)toggleMap();dirty=true;
 }
@@ -129,7 +129,7 @@ function interactions(){
  pad.onlostpointercapture=()=>{stick=null;jx=jz=0;$('nub').style.transform=''};
 }
 function free(a,b){
- if(solids.some(([cx,cz])=>Math.hypot(cx-a,cz-b)<.39))return false;
+ if(solids.some(([cx,cz])=>Math.hypot(cx-a,cz-b)<.82))return false;
  for(const [cx,cz,w,h] of rects)if(Math.abs(a-cx)<w*.5+.202&&Math.abs(b-cz)<h*.5+.202)return false;
  return true;
 }
